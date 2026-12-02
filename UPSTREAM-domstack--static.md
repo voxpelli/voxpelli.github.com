@@ -18,7 +18,17 @@ its `@domstack/sync` watch/serve layer. Last verified against **12.4.0**
 
 ## Bugs
 
-- **`@domstack/sync` 0.1.0 publishes declarations that import `ws` without depending on `@types/ws`** (2026-12-02) [minor] — `lib/sockets.d.ts` does `import { WebSocketServer, WebSocket } from 'ws'`, but `@types/ws` sits in `devDependencies`. Any consumer of `@domstack/static@12.4.0` with `skipLibCheck: false` gets `TS7016: Could not find a declaration file for module 'ws'` from a type-only `import { DomStack } from '@domstack/static'`. This regressed the public-entry declaration fix of 12.0.1 (PR #300), which had passed exactly that check. Fix: move `@types/ws` to `dependencies` (the pattern for types re-exposed in a public `.d.ts`). Reproduced with a two-line consumer on 12.4.0. [upstream: bcomnes/domstack-sync — not yet filed]
+- **`@domstack/sync` 0.1.0 publishes declarations that import `ws` without depending on `@types/ws`** (2026-12-02) [minor] — `lib/sockets.d.ts` does `import { WebSocketServer, WebSocket } from 'ws'`, but `@types/ws` sits in `devDependencies`. Any consumer of `@domstack/static@12.4.0` with `skipLibCheck: false` gets `TS7016: Could not find a declaration file for module 'ws'` from a type-only `import { DomStack } from '@domstack/static'`. This regressed the public-entry declaration fix of 12.0.1 (PR #300), which had passed exactly that check. Fix: move `@types/ws` to `dependencies` (the pattern for types re-exposed in a public `.d.ts`). [upstream: bcomnes/domstack-sync — not yet filed]
+  Repro (fresh dir, `npm i @domstack/static@12.4.0 typescript @types/node`), then `npx tsc -p .`:
+  ```js
+  // a.js
+  import { DomStack } from '@domstack/static';
+  export const x = DomStack;
+  ```
+  ```json
+  { "compilerOptions": { "checkJs": true, "noEmit": true, "module": "nodenext", "skipLibCheck": false, "types": ["node"] }, "include": ["a.js"] }
+  ```
+  → `node_modules/@domstack/sync/lib/sockets.d.ts(2,…): error TS7016: Could not find a declaration file for module 'ws'`.
   Severity: minor · Ownership: upstream · Workaround: full — this repo already runs `skipLibCheck: true` (see `tsconfig.json`)
 
 - **Stale `pretty@2.0.0` dependency drags in an old js-beautify and a deprecated glob** (2026-12-02) [minor] — `lib/build-pages/page/page-data.js` imports `pretty` (last published 2022), which pins `js-beautify ^1.6.12`. That keeps `glob@10` (npm-deprecated) and an old `editorconfig` in every consumer's tree, and is exactly where `npm audit fix` had to *downgrade* (js-beautify 1.15.4 → 1.14.8) to clear the advisories on this repo. Built HTML was byte-identical either way, so the dependency is pure liability. Ask: call `js-beautify` directly at a current version, or drop pretty-printing behind an option. [upstream: not yet filed]
@@ -34,7 +44,7 @@ its `@domstack/sync` watch/serve layer. Last verified against **12.4.0**
 
 ## Resolved
 
-The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239, PRs #240–#253, index #248) is fully settled. The drafts were deleted on 2026-12-02 once every item had shipped, been declined or been adopted; they remain in git history before that date.
+The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239, PRs #240–#253, index #248) is fully settled. The drafts were deleted on 2026-12-02 once every item had shipped, been declined or been adopted; read them at `git show d095a7d:domstack-issues/<file>`. Local beads that referenced this batch — `2vy`, `6pz`, `ung` (release-gated adoption tasks, all now adopted or moot) and `bpz` (the declined single-file `--copy`) — can be closed against this table.
 
 | Draft | Ask | Outcome | Site today |
 |---|---|---|---|

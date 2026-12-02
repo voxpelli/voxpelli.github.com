@@ -5,7 +5,7 @@ Everything here is self-serve: no third party to wait on.
 ## Feature Requests
 
 - **Per-attribute sanitization hook** (2026-04-19) — Let consumers register validators keyed on attribute name (`href`, `src`, `action`, `formaction`) that run before interpolation. The default `html` template attribute-escapes `<>` but does not block `javascript:` / `data:` / `vbscript:` schemes (`encodeURI` passes `:` through), so this project has to remember `safePostUrl(url)` at every `href=${...}` site. Registering `{ href: safePostUrl, src: safeSrcUrl }` once would make href interpolation safe by default.
-  Ownership: us · Workaround: full — per-site `safePostUrl()` wrapping, plus the XSS smoke tests in `test/smoke.spec.js`
+  Ownership: us · Workaround: full — per-site `safePostUrl()` wrapping, plus the XSS smoke tests in `test/smoke.spec.js` · Local bead: `voxpelli.github.com-dor` (quantify href interpolation exposure)
 
 - **Pins `@voxpelli/typed-utils` to `^4`, duplicating it for v5 consumers** (2026-07-11) — This repo depends on typed-utils 5.0.0 directly, so the tree carries 4.3.0 nested under `async-htm-to-string@5.0.2` as well. Inert for a build-time SSG (no typed-utils value crosses the package boundary), but it blocks a clean dedupe and costs real bytes for bundled or runtime consumers. Widening to `^4 || ^5`, or bumping to `^5`, dedupes it for free. **Re-verified 2026-12-02:** 5.0.2 is still the latest and still declares `^4.0.0`.
   Ownership: us (upstream is our own package) · Workaround: full — the duplicate installs cleanly and is never exercised

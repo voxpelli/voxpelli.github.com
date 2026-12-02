@@ -195,7 +195,7 @@ test.describe('forced-colors: meaning survives without colour', () => {
     // rendering that does not exist. It invented a 1.12:1 "failure" here on
     // colours the browser never painted.
     // Upstream: dequelabs/axe-core#3978, dequelabs/axe-core-npm#1067.
-    // TODO(a11y) [axe-core@>=4.15]: re-evaluate dropping the disableRules below — #3978 was milestoned for 4.13 but is still unshipped as of axe-core 4.14.1 (no forced-colors code in axe.js, checked 2026-12-02); keep the disable unless a real forced-colors-aware contrast check actually shipped in the release.
+    // TODO(a11y) [axe-core@>=4.15]: re-evaluate dropping the disableRules below — axe-core issue 3978 was milestoned for 4.13 but is still unshipped as of axe-core 4.14.1 (no forced-colors code in axe.js, checked 2026-12-02); keep the disable unless a real forced-colors-aware contrast check actually shipped in the release.
     const results = await new AxeBuilder({ page })
       .exclude(WEBMENTION_INJECTED_IMAGES)
       .disableRules(['color-contrast'])
