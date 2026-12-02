@@ -7,7 +7,7 @@ export default defineConfig([
   ...voxpelli({
     // .claude/workflows/*.js run in the Claude Code workflow sandbox (top-level
     // return/await, injected globals) — they are not standalone modules.
-    ignores: ['sw.js', '.claude/'],
+    ignores: ['sw.js', '.claude/', 'legacy/'],
     noMocha: true,
   }),
   {

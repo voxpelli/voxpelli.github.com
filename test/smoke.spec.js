@@ -340,6 +340,40 @@ test('redirect pages generated from template', async () => {
   assert.match(html, /url=\/2008\/12\/ny-blogg\//);
 });
 
+// Files Jekyll served from the repo root that are still live today. They are
+// copied verbatim from legacy/ (`--copy legacy`); the Search Console token in
+// particular must be the exact file, not a redirect.
+const LEGACY_FILES = [
+  'google545af3e578b0dfae.html',
+  'css/style.css',
+  'css/img/loader.gif',
+  'js/indieconfig.js',
+  'js/webaction.js',
+  'demo/indie-config/index.html',
+  'demo/responsivemenu/index.html',
+  'images/launcher-icon.png',
+  'launcher-icon.png',
+];
+
+test('legacy Jekyll-era URLs still resolve to built files', async () => {
+  for (const file of LEGACY_FILES) {
+    await assert.doesNotReject(access(`public/${file}`), `public/${file} must exist`);
+  }
+  await assert.rejects(access('public/legacy'), 'the legacy/ copy root must be flattened, not nested');
+});
+
+test('old jekyll-paginate archive pages redirect to the single archive', async () => {
+  for (const n of [2, 10]) {
+    const html = await readFile(`public/archive/full/${n}/index.html`, 'utf8');
+    assert.match(html, /url=\/archive\/full\//);
+  }
+});
+
+test('robots.txt points crawlers at the sitemap', async () => {
+  const robots = await readFile('public/robots.txt', 'utf8');
+  assert.match(robots, /^Sitemap: https:\/\/voxpelli\.com\/sitemap\.xml$/m);
+});
+
 test('sitemap has URLs', async () => {
   const xml = await readFile('public/sitemap.xml', 'utf8');
   assert.match(xml, /<urlset/);

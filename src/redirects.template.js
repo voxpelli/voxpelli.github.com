@@ -15,10 +15,14 @@ export const redirects = [
   { from: '2010/10/satsa alltid med hela hjartat', to: '/2010/10/satsa-alltid-med-hela-hjrtat/' },
   { from: '2010/11/ubuntu cola en onodig rattvisemarkning', to: '/2010/11/ubuntu-cola-en-ondig-rttvisemrkning/' },
   { from: '2011/03/sista dagen pa good old', to: '/2011/03/sista-dagen-p-good-old/' },
+  // jekyll-paginate pages (paginate: 10, paginate_path: /archive/full/:num/).
+  // The archive is a single page now; keep the old page URLs resolving.
+  ...Array.from({ length: 9 }, (_, i) => ({ from: `archive/full/${i + 2}`, to: '/archive/full/' })),
 ];
 
 /**
- * Generate redirect pages for legacy URLs with spaces.
+ * Generate meta-refresh pages for legacy Jekyll URLs: space-named posts and
+ * the old paginated archive.
  *
  * @returns {Array<{outputName: string, content: string}>}
  */
