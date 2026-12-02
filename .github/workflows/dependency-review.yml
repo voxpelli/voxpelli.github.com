@@ -7,4 +7,4 @@ permissions:
 
 jobs:
   dependency-review:
-    uses: voxpelli/ghatemplates/.github/workflows/dependency-review.yml@main
+    uses: voxpelli/ghatemplates/.github/workflows/dependency-review.yml@e2028e13af5697c634052a664b5cab7b02aa7bfa # main

@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   lint:
-    uses: voxpelli/ghatemplates/.github/workflows/lint.yml@main
+    uses: voxpelli/ghatemplates/.github/workflows/lint.yml@e2028e13af5697c634052a664b5cab7b02aa7bfa # main
     with:
       lockfile: true

@@ -13,21 +13,22 @@ on:
 permissions:
   contents: read
 
+# Superseded PR runs are cancelled; master runs (which deploy) never are.
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - run: npm ci
       - run: npm test
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: ./public
 
@@ -35,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - run: npm ci
@@ -54,15 +55,22 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: [build, e2e]
+    # Scoped to this job, not the workflow: a group keeps one running and one
+    # pending run, and a newly queued run evicts the pending one. At workflow
+    # level, PR runs shared the group, so a PR push could silently evict a
+    # master deploy that was waiting its turn.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
       # configure-pages lives HERE, not in build: the Pages API calls it makes
       # need Pages permissions the PR-triggered build job must not hold, its
       # outputs are unused by the build, and failing on a misconfigured Pages
       # setup belongs at deploy time — the only moment it matters.
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       # The custom domain lives in Settings → Pages (no CNAME file with
       # artifact deploys) — out-of-repo state nothing else verifies. If a
       # settings change ever drops it, page_url regresses to *.github.io and
