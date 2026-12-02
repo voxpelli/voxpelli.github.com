@@ -2,12 +2,15 @@ Tracks the webmention service this site embeds — the endpoint at
 `webmention.herokuapp.com` and its client script `cutting-edge.js`, both
 voxpelli's own. A rewrite is planned; these are the defects this site sees today.
 
-**Liveness is unverified (2026-12-02).** Every page links the endpoint through
-`webmentionEndpoint` in `src/global.vars.js`, and the cutover keeps that link,
-but the endpoint could not be reached from the review environment (blocked by
-its network proxy, not confirmed down). The site's other Heroku endpoint,
-`micropub-to-github.herokuapp.com`, was dropped by the migration. Check that
-both still answer from a normal network before relying on either.
+**Alive as of 2026-12-02** (checked from outside via an extraction service:
+the dynamic `/api/embed` and `/api/mentions` endpoints answered; the static
+`/js/cutting-edge.js` that article pages load was not fetchable that way, so is
+unconfirmed). Every article page loads that script with no SRI from a
+`*.herokuapp.com` name: if the app is ever deleted, the name becomes
+re-registrable and anyone could run code on ~97 pages. Keep the app, or move
+the script to a domain we own (or vendor it) as part of the planned rewrite.
+`src/lib/render-post-content.js` also hard-codes the herokuapp URL as a
+fallback, so changing `webmentionEndpoint` alone would not remove it.
 
 ## Feature Requests
 
