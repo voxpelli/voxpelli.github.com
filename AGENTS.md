@@ -52,5 +52,5 @@ execute them autonomously.
   mobile project currently carries a known failure baseline (tracked in
   beads) — expect red locally; do not "fix" unrelated mobile failures without
   reading the baseline first.
-- Smoke tests need a clean production build: if hashed-asset assertions fail,
-  `rm -rf public && npm run build` first.
+- Smoke tests need a production build, not a dev build: if hashed-asset
+  assertions fail, run `npm run build` (DomStack ≥12.4 cleans `public/` itself).

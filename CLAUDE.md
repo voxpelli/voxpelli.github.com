@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build Commands
 
-- `npm run dev` — watch mode with live reload (browser-sync)
-- `npm run build` — clean production build to `public/`
-- `npm test` — full pipeline: lint + tsc + type-coverage + build + smoke tests (also runs on pre-push via husky)
-- `npm run check` — lint + tsc + type-coverage in parallel (no build)
+- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Stop it before `npm run build` — a build cannot hand off to this watcher because both pass `--copy` (see UPSTREAM-domstack--static.md)
+- `npm run build` — clean production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it)
+- `npm test` — full pipeline: `check` + build + smoke tests (also runs on pre-push via husky)
+- `npm run check` — every `check:*` in parallel: lint, tsc, tsc-browser, type-coverage, knip (no build)
 - `npm run check:lint` — ESLint only
 - `npm run check:tsc` — TypeScript type checking only
 - `npm run test:build` — smoke tests only (requires prior build): `node --test 'test/**/*.spec.js'`
@@ -27,9 +27,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Code Style
 
 - ESM only (`"type": "module"`), JSDoc types, neostandard style via `@voxpelli/eslint-config`
-- TypeScript checks JS via `tsc --noEmit` (never compiles) — extends `@voxpelli/tsconfig/node20.json`
+- TypeScript checks JS via `tsc --noEmit` (never compiles) — `tsconfig.json` extends `@voxpelli/tsconfig/node24.json`, `tsconfig.browser.json` extends its `browser.json` preset (lib capped at ES2022). Optional JSDoc params are typed `T|undefined` so the code already compiles clean on TypeScript 7
 - Type coverage enforced at 95%+ with `--strict`
-- Node.js `^24.0.0 || >=26` (latest-LTS-only floor — this is an app, not a library; Node 20's test runner had no glob support and silently ran zero tests)
+- Node.js `^24.15.0 || >=26` (latest-LTS-only floor — this is an app, not a library; Node 20's test runner had no glob support and silently ran zero tests. The `.15` floor comes from npm-run-all2 9)
 - `n/no-sync` rule disabled (sync file reads acceptable in this SSG context)
 - `src/global.client.js` checked by separate `tsconfig.browser.json` (DOM lib, no Node types)
 
@@ -57,12 +57,12 @@ DomStack (`@domstack/static` v12) static site generator with convention-based fi
 
 ### DomStack File Conventions
 
-- **Layouts**: `src/*.layout.js` — receive `{ children, page, vars, scripts, styles }`, return HTML string. `page.path` provides the page's URL path.
+- **Layouts**: `src/*.layout.js` — receive `{ children, page, vars, scripts, styles }`, return HTML string. `page.url` provides the page's URL path (`vars.pageUrl` is the fallback for pages created by templates).
 - **Pages**: `src/**/page.{js,md,html}` — JS pages export default function returning HTML via `async-htm-to-string`
 - **Templates**: `src/*.template.js` — non-HTML output (feeds, sitemap, robots.txt). Return string or `[{ content, outputName }]` array
 - **Variables**: `global.vars.js` (site-wide) < `page.vars.js` (per-page) < frontmatter (highest priority)
 - **Global data**: `src/global.data.js` — receives all pages, returns aggregated collections (`allPosts`, `blogPosts`, `recentPosts`, `postsByYear`, etc.)
-- **Settings overrides**: `src/esbuild.settings.js` or `src/markdown-it.settings.js` for build tool config
+- **Settings overrides**: `src/markdown-it.settings.js` (DomStack also supports `esbuild.settings.js`; none is needed here)
 
 ### DomStack Gotchas
 
@@ -92,13 +92,14 @@ DomStack (`@domstack/static` v12) static site generator with convention-based fi
 - Social posts: `src/social/YYYY/MM/ID/page.md`
 - Link posts: `src/links/YYYY/MM/slug/page.md`
 - Static assets: `images/` and `media/` copied via `--copy` flag (not in `src/`)
-- `domstack-issues/` — upstream feature proposals for DomStack (not site content)
+- `legacy/` — Jekyll-era files that production still serves (Search Console token, `/css/`, `/js/`, `/demo/`), copied byte-exact via `--copy legacy`. Never edit them; delete one only once its URL is known to be dead
+- `UPSTREAM-*.md` — one ledger per upstream (dependency, tool or service) of open asks, bugs and workarounds, each stamped with the version it was last verified against. Re-verify an entry before acting on it, move fixed items to the file's Resolved section, and prune history once nothing depends on it
 
 ### Testing
 
 Smoke tests in `test/smoke.spec.js` use `node:test`. They read build output from `public/` and validate: homepage structure, Atom feed content, webmention forms, redirects, sitemap, service worker, and absence of defunct services.
 
-Smoke tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. `npm run build` removes `public/` first, including stale draft and hashed outputs.
+Smoke tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. DomStack's default clean removes everything in `public/` first, including stale draft and hashed outputs. Watch mode does not clean.
 
 E2E tests in `e2e/smoke.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project, which has a known red baseline (see Build Commands above). A real mobile regression must be judged against that baseline SET, not against "is anything red".
 
@@ -106,7 +107,7 @@ E2E tests in `e2e/smoke.test.js` use Playwright (`@playwright/test`). They run a
 
 **Playwright media emulation: guard every premise.** Since `@playwright/test` 1.63, `reducedMotion`, `forcedColors` and `contrast` are real test options (`test.use({ forcedColors: 'active' })`); before that they only worked via `contextOptions` and a bare `test.use()` key was **silently dropped** — this suite once went green having emulated nothing. Unknown `test.use()` keys are still swallowed without a warning, so a typo fails the same way. Guard every emulated suite with a `matchMedia(...).matches` test — **and make sure each remaining assertion would actually fail if its fix were removed.** A guard proves you emulated something; it does not prove you checked it. (`e2e/forced-colors.test.js` once had 6 assertions that passed with the emulation off.) Two traps when writing those assertions: compare rgb with rgb (a computed `"rgb(44, 42, 40)"` vs a raw `"#2c2a28"` token is a string mismatch that passes in every mode), and remember forced-colors reverts `background-color` to a *background* system colour — `background-color: currentColor` on a masked glyph becomes Canvas-on-Canvas, i.e. invisible.
 
-**axe-core (4.12) has no forced-colors awareness.** Under `forced-colors: active` it reads an *unforced* foreground against a *forced* background, so its contrast numbers there describe a rendering that does not exist (it invented a 1.12:1 "failure" on colours the browser never painted). `.disableRules(['color-contrast'])` for those scans and assert the computed system colours directly. Chromium's emulation itself is accurate — it forces both properties correctly. Upstream: `dequelabs/axe-core#3978`.
+**axe-core (4.14.1) has no forced-colors awareness.** Under `forced-colors: active` it reads an *unforced* foreground against a *forced* background, so its contrast numbers there describe a rendering that does not exist (it invented a 1.12:1 "failure" on colours the browser never painted). `.disableRules(['color-contrast'])` for those scans and assert the computed system colours directly. Chromium's emulation itself is accurate — it forces both properties correctly. Upstream: `dequelabs/axe-core#3978`.
 
 **`e2e/` is NOT type-checked** — `tsconfig.json` covers `src/`, `tools/`, `test/` only, so unknown `test.use()` keys and other type errors in e2e never surface. `npm run check` does not validate e2e code.
 

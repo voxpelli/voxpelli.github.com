@@ -88,7 +88,9 @@ test.describe('touch target compliance (44px minimum)', () => {
  * the moment to add `@media (pointer: coarse)` rules, not before.
  */
 test.describe('touch target compliance on a coarse pointer at desktop width', () => {
-  test.use({ hasTouch: true, contextOptions: { hasTouch: true, isMobile: false } });
+  // Top-level, not contextOptions: a device preset's isMobile would silently win
+  // over contextOptions (see UPSTREAM-playwright--test.md).
+  test.use({ hasTouch: true, isMobile: false });
 
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(TOUCH_DESKTOP_VIEWPORT);

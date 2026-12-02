@@ -10,7 +10,7 @@ import { assertKeyWithType, assertOptionalKeyWithType } from '@voxpelli/typed-ut
  * @returns {import('../global-types.d.ts').SiteVars}
  * @throws {TypeHelpersAssertionError} if required keys are missing or not strings
  * @example
- * export default async function * feedsTemplate ({ pages, vars }) {
+ * export default async function * feedsTemplate ({ data, vars }) {
  *   const { siteUrl, blogName, authorName, authorEmail, pushHub } = getSiteVars(vars);
  *   // All properties are now guaranteed to be strings
  * }

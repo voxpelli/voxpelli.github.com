@@ -33,7 +33,9 @@ test.describe('hover affordances on a mouse device', () => {
 });
 
 test.describe('hover affordances on a touch device', () => {
-  test.use({ hasTouch: true, contextOptions: { hasTouch: true, isMobile: false } });
+  // Top-level, not contextOptions: a device preset's isMobile would silently win
+  // over contextOptions (see UPSTREAM-playwright--test.md).
+  test.use({ hasTouch: true, isMobile: false });
 
   test('(hover: none) is what a touch device reports', async ({ page }) => {
     await page.goto('/');
