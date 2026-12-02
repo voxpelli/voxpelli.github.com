@@ -14,10 +14,11 @@ import { WEBMENTION_INJECTED_IMAGES } from './third-party.js';
 //
 // This is NOT what makes the scans correct — setTheme() is. See there.
 //
-// It MUST go through `contextOptions`: `reducedMotion` is a BrowserContextOption,
-// not a test option, so `test.use({ reducedMotion: 'reduce' })` is accepted and
-// silently discarded. It was written that way and emulated nothing.
-test.use({ contextOptions: { reducedMotion: 'reduce' } });
+// `reducedMotion` is a real test option since @playwright/test 1.63. Before
+// that it only worked via `contextOptions`, and `test.use({ reducedMotion })`
+// was silently discarded — the premise guard below exists because that once
+// shipped green while emulating nothing.
+test.use({ reducedMotion: 'reduce' });
 
 test('reduced motion is actually emulated', async ({ page }) => {
   // Guard the premise: without it, the emulation can silently stop applying and

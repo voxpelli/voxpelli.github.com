@@ -83,13 +83,10 @@ function readTokens (page) {
 }
 
 test.describe('prefers-contrast: more (macOS/iOS "Increase Contrast")', () => {
-  // NB: `contrast` is a BrowserContext option, NOT a Playwright test option — and
-  // neither are `forcedColors` and `reducedMotion` (only `colorScheme` is). Passing
-  // any of them to `test.use()` directly is accepted and then SILENTLY IGNORED: the
-  // emulation never happens and the test passes while asserting nothing. All three
-  // must be routed through `contextOptions`, which IS a real test option. Playwright
-  // documents exactly this, using `reducedMotion` as its worked example.
-  test.use({ contextOptions: { contrast: 'more' } });
+  // `contrast` is a registered test option since @playwright/test 1.63. Before
+  // that only `contextOptions` worked and a bare `test.use({ contrast })` was
+  // silently ignored, so keep the premise guard: unknown keys still are.
+  test.use({ contrast: 'more' });
 
   test('muted text reaches AAA when the user asks for more contrast', async ({ page }) => {
     await page.goto('/');
@@ -132,7 +129,7 @@ test.describe('prefers-contrast: more (macOS/iOS "Increase Contrast")', () => {
 });
 
 test.describe('prefers-contrast: more must not leak into dark mode', () => {
-  test.use({ contextOptions: { contrast: 'more', colorScheme: 'dark' } });
+  test.use({ colorScheme: 'dark', contrast: 'more' });
 
   test('dark keeps its own tokens (the light override must not win the cascade)', async ({ page }) => {
     await page.goto('/');

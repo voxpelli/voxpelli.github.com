@@ -27,13 +27,13 @@ import { WEBMENTION_INJECTED_IMAGES } from './third-party.js';
  * `.not.toBe()` passes in every mode and asserts nothing. That bug was written
  * here, in the commit that was supposed to remove exactly this class of bug.
  *
- * `forcedColors` is a BrowserContextOption, NOT a test option — Playwright never
- * registers a `forcedColors` fixture, so `test.use({ forcedColors: 'active' })` is
- * accepted and silently dropped. It must travel via `contextOptions`, exactly as
- * Playwright's own docs for that option show. Same for `reducedMotion` and
- * `contrast`.
+ * `forcedColors` is a registered test option since `@playwright/test` 1.63 (as are
+ * `reducedMotion` and `contrast`). Before that, `test.use({ forcedColors })` was
+ * accepted and silently dropped, and this whole suite once went green emulating
+ * nothing — hence the premise guard. Unknown `test.use()` keys are still
+ * swallowed silently, so the guard stays.
  */
-test.use({ contextOptions: { forcedColors: 'active' } });
+test.use({ forcedColors: 'active' });
 
 /**
  * Chromium's emulated forced palette. It is a single canned theme (a real Windows
