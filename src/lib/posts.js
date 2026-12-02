@@ -48,6 +48,11 @@ export function filterAndSortPosts (pages) {
       if (Number.isNaN(parsedDate.getTime())) {
         throw new TypeError(`Invalid date ${JSON.stringify(vars.date)} in ${pagePath || '/'}`);
       }
+      // Same for `updated`: it feeds the Atom <updated>, where an invalid value
+      // used to surface as an anonymous RangeError deep in feed rendering.
+      if (vars.updated !== undefined && Number.isNaN((vars.updated instanceof Date ? vars.updated : new Date(/** @type {string} */ (vars.updated))).getTime())) {
+        throw new TypeError(`Invalid updated ${JSON.stringify(vars.updated)} in ${pagePath || '/'}`);
+      }
 
       return {
         title: /** @type {string} */ (vars.title) || '',

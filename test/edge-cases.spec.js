@@ -37,6 +37,10 @@ test('an invalid post date fails the build instead of becoming "now"', () => {
   assert.throws(() => filterAndSortPosts(article({ date: '2015-13-01' })), /Invalid date "2015-13-01" in x/);
 });
 
+test('an invalid `updated:` fails the build naming the post', () => {
+  assert.throws(() => filterAndSortPosts(article({ date: '2015-01-01', updated: 'yesterday-ish' })), /Invalid updated "yesterday-ish" in x/);
+});
+
 test('an unquoted YAML `updated:` (parsed to a Date) is kept, not dropped', () => {
   const [post] = filterAndSortPosts(article({ date: '2015-01-01', updated: new Date('2024-06-01T10:00:00Z') }));
   assert.equal(post?.updated, '2024-06-01T10:00:00.000Z');

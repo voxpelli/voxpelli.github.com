@@ -50,7 +50,12 @@ export { safePostUrl } from './safe-url.js';
  * language — every such post is); a categorized post without one is unknown.
  *
  * The single source for both `<html lang>` (root.layout.js) and the post's own
- * `<article lang>`, so the two cannot disagree.
+ * `<article lang>`. They agree whenever the language is known. For a
+ * categorized post WITHOUT `lang` (a few 2015–2017 social/link posts) the
+ * page stays `en` while renderPost keeps the historical `<article lang="sv">`
+ * — exactly what Jekyll served. Those posts' languages genuinely differ (some
+ * Swedish, some English), so the fix is a `lang:` in their frontmatter, not a
+ * guess here.
  *
  * @param {Record<string, unknown>} post
  * @returns {string|undefined}
