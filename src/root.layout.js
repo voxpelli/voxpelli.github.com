@@ -2,6 +2,7 @@ import { html, rawHtml, renderToStringSync } from 'async-htm-to-string';
 
 import { tilSupersetIndexUrls } from './lib/categories.js';
 import { escapeXml } from './lib/escape.js';
+import { postLang } from './lib/render-post.js';
 import { safePostUrl } from './lib/safe-url.js';
 
 // The /til/ nav item claims the whole til superset's URL space, derived from
@@ -50,7 +51,9 @@ export default function rootLayout ({ children, page, scripts = [], styles = [],
     ? blogName
     : (vars.title ? `${vars.title} \u2013 ${blogName}` : blogName);
 
-  const lang = String(vars.lang || 'en');
+  // Posts resolve their language like their <article lang> does (postLang);
+  // everything else — and posts of unknown language — is English.
+  const lang = String((vars.layout === 'article' ? postLang(vars) : vars.lang) || 'en');
 
   const pageUrl = page?.url || (page?.path ? '/' + page.path + '/' : String(vars.pageUrl || '')) || '/';
   const canonicalUrl = `${siteUrl}${vars.frontpage ? '/' : pageUrl}`;

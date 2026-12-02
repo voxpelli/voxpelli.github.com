@@ -45,6 +45,22 @@ export { safePostUrl } from './safe-url.js';
  */
 
 /**
+ * A post's language, as Jekyll resolved it for this site: frontmatter `lang`
+ * wins; an uncategorized blog post without one is Swedish (the blog's original
+ * language — every such post is); a categorized post without one is unknown.
+ *
+ * The single source for both `<html lang>` (root.layout.js) and the post's own
+ * `<article lang>`, so the two cannot disagree.
+ *
+ * @param {Record<string, unknown>} post
+ * @returns {string|undefined}
+ */
+export function postLang (post) {
+  if (typeof post.lang === 'string' && post.lang) return post.lang;
+  return post.category ? undefined : 'sv';
+}
+
+/**
  * Smart post dispatcher - renders as blog summary, like, or full content
  *
  * @param {object} options
@@ -59,7 +75,9 @@ export { safePostUrl } from './safe-url.js';
  * @returns {string}
  */
 export function renderPost ({ authorName, container, content, excerpt, post, siteUrl, standalone, webmentionEndpoint }) {
-  const swedish = !post.lang || post.lang === 'sv';
+  const resolvedLang = postLang(post);
+  // Unknown (categorized, no lang) keeps the historical Swedish rendering.
+  const swedish = !resolvedLang || resolvedLang === 'sv';
   const nonenglish = post.lang !== 'en';
   const tag = container || 'article';
 

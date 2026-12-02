@@ -369,6 +369,18 @@ test('author-typed smileys are not rewritten into emoji', async () => {
   assert.doesNotMatch(html, /\u{1F603}/u, 'no 😃 conversion');
 });
 
+test('page language follows the post: Swedish posts without lang are Swedish', async () => {
+  // The blog's lang-less posts are Swedish (Jekyll's convention, and renderPost's).
+  // <html lang> once defaulted them to English while <article lang> said sv.
+  const sv = await readFile('public/2008/12/ny-blogg/index.html', 'utf8');
+  assert.match(sv, /<html lang="sv"/);
+  assert.match(sv, /og:locale" content="sv_SE"/);
+  const en = await readFile('public/2019/10/use-type-script-3-7-to-generate/index.html', 'utf8');
+  assert.match(en, /<html lang="en"/);
+  const about = await readFile('public/about/index.html', 'utf8');
+  assert.match(about, /<html lang="en"/, 'non-post pages stay English');
+});
+
 test('article page has webmention form', async () => {
   const html = await readFile('public/2019/10/use-type-script-3-7-to-generate/index.html', 'utf8');
   assert.match(html, /webmention/);
