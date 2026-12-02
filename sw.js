@@ -16,7 +16,7 @@ async function updateStaticCache () {
   // Non-blocking: cache in background
   cache.addAll([
     '/about/',
-  ]);
+  ]).catch(() => { /* best effort: never fail install over it */ });
 
   // Blocking: wait for these before completing install
   await cache.addAll([
@@ -49,7 +49,7 @@ self.addEventListener('activate', (event) => {
 });
 
 // Fetch: network-first for HTML (with runtime cache warming + offline fallback),
-// cache-first for other assets.
+// cache-first for other assets (styles and scripts are runtime-cached).
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -92,6 +92,18 @@ self.addEventListener('fetch', (event) => {
         if (response) { return response; }
 
         return fetch(request)
+          .then((response) => {
+            // Same-origin styles and scripts are content-hashed and the cache
+            // is per build, so caching them is safe — and without it every
+            // page (even /offline/) rendered unstyled once offline.
+            if (response.ok && (request.destination === 'style' || request.destination === 'script')) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => { /* ignore cache put errors */ });
+            }
+            return response;
+          })
           .catch((err) => {
             // For image requests, return an offline placeholder SVG
             if (accept.includes('image')) {
