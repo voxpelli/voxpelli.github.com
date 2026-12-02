@@ -113,11 +113,13 @@ E2E tests in `e2e/smoke.test.js` use Playwright (`@playwright/test`). They run a
 
 **Playwright prints `✘` for `test.fail()` expected-failures but counts them as passed** — read the summary line, not the glyphs. `e2e/drawer-focus.test.js` has three (the drawer has no focus trap yet).
 
-## Deployment (GitHub Pages cutover)
+## Deployment (hosting target undecided)
 
-- Deploys run via `actions/deploy-pages` from `gh-pages.yml` on push to `master`. **The repo's Pages source must be "GitHub Actions"** (Settings → Pages) — while it is "Deploy from a branch", merging this migration would make GitHub legacy-Jekyll-build the repo root and break the live site.
-- The custom domain (`voxpelli.com`) lives in **Settings → Pages**, not in a `CNAME` file (the migration deleted it — artifact-based deploys don't read one). The deploy job's post-deploy step fails loudly if `page_url` is not the custom domain, so a lost domain config cannot ship silently.
-- A push to `master` IS a production deploy. Never push without an explicit go-ahead.
+- **Today voxpelli.com is served by Netlify** (`server: Netlify`), and that content was last built in **2019** from the Jekyll `master` (its feeds' `<updated>` is 2019-11-13; the 2023 "Delete CNAME" commit never produced a build). Netlify is not building `master`, so merging this migration does not by itself change the live site. Verified 2026-12-02.
+- **Where the new build will be served is the owner's open decision**: GitHub Pages (move DNS, keep `gh-pages.yml`'s deploy job) or Netlify (add a `netlify.toml`, drop the Pages deploy job). Do not change DNS, Pages settings or the deploy job until that is decided.
+- `gh-pages.yml` currently deploys via `actions/deploy-pages` on push to `master`, and its post-deploy step fails if `page_url` is not `https://voxpelli.com` — so until DNS points at Pages, a master run would deploy to `*.github.io` and fail that check. That is expected, not a site outage.
+- If Pages is chosen: the custom domain lives in **Settings → Pages** (no `CNAME` file with artifact deploys) and the source must be "GitHub Actions".
+- A push to `master` may become a production deploy. Never push without an explicit go-ahead.
 
 ## Design Context
 
