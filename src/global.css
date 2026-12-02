@@ -124,6 +124,14 @@
   }
 }
 
+/* An explicit Light choice must pin the scheme too. :root declares
+   `light dark`, so without this a forced-light page on a dark OS keeps dark
+   scrollbars and form controls — the dark palette is gated off by
+   :not([data-theme]), but native widgets still follow the OS. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 /* === Dark Mode === */
 /* No-JS fallback: follows OS preference when FOWT script hasn't run */
 /* Dark-mode blocks are INTENTIONALLY duplicated — the media-query branch

@@ -141,6 +141,18 @@ test.describe('theme toggle', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
+  test('explicit light theme on a dark OS pins native controls to light', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addInitScript(() => {
+      localStorage.setItem('theme', 'light');
+    });
+
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const colorScheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+    expect(colorScheme).toBe('light');
+  });
+
   test('cross-tab sync via storage event', async ({ context, page }) => {
     await page.goto('/');
     const page2 = await context.newPage();
