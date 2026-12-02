@@ -18,14 +18,14 @@ import {
  *
  * @param {object} options
  * @param {PostVars} options.post
- * @param {string} [options.content] - Rendered markdown content
- * @param {boolean} [options.standalone]
- * @param {boolean} [options.compact] - When true, suppress author attribution and webmention link
- * @param {boolean} [options.swedish]
- * @param {boolean} [options.nonenglish]
+ * @param {string|undefined} [options.content] - Rendered markdown content
+ * @param {boolean|undefined} [options.standalone]
+ * @param {boolean|undefined} [options.compact] - When true, suppress author attribution and webmention link
+ * @param {boolean|undefined} [options.swedish]
+ * @param {boolean|undefined} [options.nonenglish]
  * @param {string} options.authorName
  * @param {string} options.siteUrl
- * @param {string} [options.webmentionEndpoint]
+ * @param {string|undefined} [options.webmentionEndpoint]
  * @returns {string}
  */
 export function renderPostContent ({ authorName, compact, content, nonenglish, post, siteUrl, standalone, swedish, webmentionEndpoint }) {

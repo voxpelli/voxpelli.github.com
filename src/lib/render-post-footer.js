@@ -11,9 +11,9 @@ import { parseDateSafe } from './utils.js';
  *
  * @param {object} options
  * @param {PostVars} options.post - Post frontmatter/vars
- * @param {boolean} [options.nonenglish]
+ * @param {boolean|undefined} [options.nonenglish]
  * @param {string} options.authorName
- * @param {boolean} [options.compact] - When true, omit author attribution (for social feeds)
+ * @param {boolean|undefined} [options.compact] - When true, omit author attribution (for social feeds)
  * @returns {HtmlTemplateValue}
  */
 export function PostFooter ({ authorName, compact, nonenglish, post }) {

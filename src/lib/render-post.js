@@ -49,13 +49,13 @@ export { safePostUrl } from './safe-url.js';
  *
  * @param {object} options
  * @param {PostVars} options.post - Post frontmatter/vars
- * @param {string} [options.content] - Rendered content
- * @param {boolean} [options.excerpt] - Show content excerpt in listing
- * @param {boolean} [options.standalone]
- * @param {string} [options.container] - Container element tag (default: 'article')
+ * @param {string|undefined} [options.content] - Rendered content
+ * @param {boolean|undefined} [options.excerpt] - Show content excerpt in listing
+ * @param {boolean|undefined} [options.standalone]
+ * @param {string|undefined} [options.container] - Container element tag (default: 'article')
  * @param {string} options.authorName
  * @param {string} options.siteUrl
- * @param {string} [options.webmentionEndpoint] - Webmention endpoint (forwarded to renderPostContent for standalone pages)
+ * @param {string|undefined} [options.webmentionEndpoint] - Webmention endpoint (forwarded to renderPostContent for standalone pages)
  * @returns {string}
  */
 export function renderPost ({ authorName, container, content, excerpt, post, siteUrl, standalone, webmentionEndpoint }) {
@@ -154,9 +154,9 @@ export function renderPost ({ authorName, container, content, excerpt, post, sit
  *
  * @param {object} options
  * @param {PostVars} options.post
- * @param {string} [options.content] - Rendered markdown content (for excerpt)
- * @param {boolean} [options.swedish]
- * @param {boolean} [options.nonenglish]
+ * @param {string|undefined} [options.content] - Rendered markdown content (for excerpt)
+ * @param {boolean|undefined} [options.swedish]
+ * @param {boolean|undefined} [options.nonenglish]
  * @returns {string}
  */
 function renderBookmarkCard ({ content, nonenglish, post, swedish }) {

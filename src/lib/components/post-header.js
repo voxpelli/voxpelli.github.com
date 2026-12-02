@@ -10,7 +10,7 @@ import { extractFullDomain } from '../utils.js';
  * @param {string[]|undefined} [options.bookmarkOf]
  * @param {string[]|undefined} [options.repostOf]
  * @param {boolean} [options.standalone] - When true (article pages), renders h1. When false (listing), renders h2.
- * @param {string} [options.title]
+ * @param {string|undefined} [options.title]
  * @returns {import('async-htm-to-string').HtmlTemplateValue | undefined}
  */
 export function PostHeader ({ bookmarkOf, repostOf, standalone, title }) {

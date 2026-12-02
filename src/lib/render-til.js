@@ -26,14 +26,14 @@ import { extractFullDomain, parseDateSafe } from './utils.js';
  *
  * @param {object} options
  * @param {PostVars} options.post - renderPost only dispatches here when category==='til', so post is narrowed to TilPostVars
- * @param {string} [options.content] - Rendered markdown content
- * @param {boolean} [options.standalone]
- * @param {boolean} [options.compact] - When true, suppress author attribution and webmention link (standalone only)
- * @param {boolean} [options.swedish]
- * @param {boolean} [options.nonenglish]
+ * @param {string|undefined} [options.content] - Rendered markdown content
+ * @param {boolean|undefined} [options.standalone]
+ * @param {boolean|undefined} [options.compact] - When true, suppress author attribution and webmention link (standalone only)
+ * @param {boolean|undefined} [options.swedish]
+ * @param {boolean|undefined} [options.nonenglish]
  * @param {string} options.authorName
  * @param {string} options.siteUrl
- * @param {string} [options.webmentionEndpoint]
+ * @param {string|undefined} [options.webmentionEndpoint]
  * @returns {string}
  */
 export function renderTil ({ authorName, compact, content, nonenglish, post: rawPost, siteUrl, standalone, swedish, webmentionEndpoint }) {
@@ -147,7 +147,7 @@ export function renderTil ({ authorName, compact, content, nonenglish, post: raw
  * @param {import('./excerpt.js').ExcerptResult} result
  * @param {string} postUrl
  * @param {object} [options]
- * @param {string} [options.readMoreLabel] - Label for the read-more link (default: 'Read full TIL')
+ * @param {string|undefined} [options.readMoreLabel] - Label for the read-more link (default: 'Read full TIL')
  * @returns {{ excerptHtml: string, readMoreHtml: string }}
  */
 function renderTilExcerpt (result, postUrl, options = {}) {
