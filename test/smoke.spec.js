@@ -289,7 +289,12 @@ test('feed-level <updated> is the newest entry, not the build time', async () =>
     const [head = '', ...entries] = xml.split('<entry>');
     const feedUpdated = head.match(/<updated>([^<]*)</)?.[1];
     const entryUpdated = entries.map(e => e.match(/<updated>([^<]*)</)?.[1] ?? '').toSorted();
-    if (entryUpdated.length === 0) continue;
+    if (entryUpdated.length === 0) {
+      // Empty feeds fall back to the newest stream entry — never the build time.
+      const stream = await readFile('public/stream.xml', 'utf8');
+      assert.equal(feedUpdated, stream.match(/<updated>([^<]*)</)?.[1], `${feed} (empty) feed-level <updated>`);
+      continue;
+    }
     assert.equal(feedUpdated, entryUpdated.at(-1), `${feed} feed-level <updated>`);
   }
 });

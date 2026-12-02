@@ -14,6 +14,15 @@ export const dataDeps = [
 ];
 
 /**
+ * @param {Array<Record<string, unknown>>} posts
+ * @returns {Date|undefined}
+ */
+function newestUpdated (posts) {
+  const newest = Math.max(0, ...posts.map(post => entryUpdatedDate(post)?.getTime() ?? 0));
+  return newest > 0 ? new Date(newest) : undefined;
+}
+
+/**
  * Generate multiple Atom feeds using async generator pattern.
  *
  * Consuming the shared collections keeps ONE executable definition of every
@@ -73,8 +82,10 @@ export default async function * feedsTemplate ({ data, vars }) {
     // Feed-level <updated> = the newest entry, not the build time (Jekyll used
     // `site.time`). Rebuilding without content changes now yields byte-identical
     // feeds, so readers and WebSub aren't told about phantom updates.
-    const newest = Math.max(...posts.map(post => entryUpdatedDate(post)?.getTime() ?? 0));
-    const feedUpdated = feedDate(newest > 0 ? new Date(newest) : new Date());
+    // An EMPTY feed (e.g. releases while every release is a draft) falls back
+    // to the newest post on the whole site — still deterministic, and the
+    // honest answer to "when did anything here last change".
+    const feedUpdated = feedDate(newestUpdated(posts) ?? newestUpdated(collection('recentStream')) ?? new Date(0));
 
     return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
