@@ -26,6 +26,12 @@ test('excerpts never cut inside a blockquote or list', () => {
   assert.equal((excerpt.match(/<blockquote>/g) ?? []).length, (excerpt.match(/<\/blockquote>/g) ?? []).length, 'every blockquote opened in the excerpt is closed');
 });
 
+test('a quote-heavy post still gets a truncated excerpt (and so its read-more link)', () => {
+  const { html, truncated } = extractExcerpt('<p>intro</p><blockquote><p>q1</p><p>q2</p><p>q3</p></blockquote><p>commentary that runs on long enough to matter</p>');
+  assert.ok(truncated, 'a closed top-level quote counts as an excerpt unit');
+  assert.ok(html.endsWith('</blockquote>'), 'the cut lands right after the quote');
+});
+
 test('excerpts drop heading anchors so listings cannot repeat an id', () => {
   const { html } = extractExcerpt('<h2 id="tl%3Bdr" tabindex="-1">tl;dr</h2><p>a</p><p>b</p><p>more than twenty characters left here</p>');
   assert.equal(html.includes('id="'), false);

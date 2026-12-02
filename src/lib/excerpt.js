@@ -18,7 +18,7 @@ export function extractExcerpt (html, paragraphLimit = 2) {
   let depth = 0;
   let pos = -1;
 
-  // Count only TOP-LEVEL paragraphs. Cutting after a </p> nested in a
+  // Count only TOP-LEVEL paragraphs (and whole top-level containers). Cutting after a </p> nested in a
   // blockquote or list left that container open, so the card's fade <div> and
   // closing tags landed inside it — invalid nesting the browser had to guess at.
   for (const match of html.matchAll(CONTAINER_OR_P)) {
@@ -30,6 +30,13 @@ export function extractExcerpt (html, paragraphLimit = 2) {
       }
     } else {
       depth = Math.max(0, depth + (closing ? -1 : 1));
+      // A top-level quote or list counts as one excerpt unit once it closes,
+      // so a quote-heavy post is still truncated (keeping its read-more link)
+      // and the cut still lands outside the container.
+      if (closing && depth === 0 && ++count === paragraphLimit) {
+        pos = (match.index ?? 0) + match[0].length;
+        break;
+      }
     }
   }
 
