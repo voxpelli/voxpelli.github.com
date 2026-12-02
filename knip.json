@@ -20,7 +20,6 @@
     "*.config.js"
   ],
   "ignoreDependencies": [
-    "serve",
     "@types/estree"
   ]
 }
