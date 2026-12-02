@@ -29,10 +29,10 @@ export function safePostUrl (url) {
   // Same-origin path: starts with `/` but NOT `//`. Protocol-relative URLs
   // (`//evil.com/x`) start with `/` too, but resolve to external origins —
   // they're an open-redirect vector if accepted as same-origin.
-  if (url.startsWith('/') && !url.startsWith('//')) return encodeURI(url);
+  if (url.startsWith('/') && !url.startsWith('//')) return encodeOnce(url);
   try {
     const parsed = new URL(url);
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return encodeURI(url);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return encodeOnce(url);
   } catch { /* fall through */ }
   return '';
 }
@@ -50,4 +50,16 @@ export function safePostUrl (url) {
  */
 export function safeHref (url) {
   return escapeXml(safePostUrl(url));
+}
+
+/**
+ * `encodeURI`, minus the double-encoding of escapes that are already there:
+ * `…/Samh%C3%A4lle` must stay a working link, not become `…/Samh%25C3%25A4lle`.
+ * A `%` that does not start a valid escape is still encoded.
+ *
+ * @param {string} url
+ * @returns {string}
+ */
+function encodeOnce (url) {
+  return encodeURI(url).replaceAll(/%25(?=[\da-f]{2})/gi, '%');
 }

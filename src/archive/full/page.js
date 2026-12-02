@@ -13,7 +13,7 @@ export default function fullArchivePage ({ data, vars: pageVars }) {
   /** @type {Record<string, typeof allPosts>} */
   const postsByYear = {};
   for (const post of allPosts) {
-    const year = new Date(/** @type {string} */ (post.date)).getFullYear().toString();
+    const year = new Date(/** @type {string} */ (post.date)).getUTCFullYear().toString();
     if (!postsByYear[year]) postsByYear[year] = [];
     postsByYear[year].push(post);
   }

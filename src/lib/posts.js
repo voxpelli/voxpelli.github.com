@@ -41,6 +41,14 @@ export function filterAndSortPosts (pages) {
       // DomStack pageInfo.path is the directory path (e.g., "2015/01/pubsub-with-postgres-and-node-js")
       const pageUrl = pagePath ? '/' + pagePath + '/' : '/';
 
+      // Fail loudly here, once: downstream parseDateSafe() would otherwise turn
+      // a typo like `2015-13-01` into "now" — sorting the post to the top,
+      // stamping today's date on it, and filing it under a NaN-year heading.
+      const parsedDate = vars.date instanceof Date ? vars.date : new Date(/** @type {string} */ (vars.date));
+      if (Number.isNaN(parsedDate.getTime())) {
+        throw new TypeError(`Invalid date ${JSON.stringify(vars.date)} in ${pagePath || '/'}`);
+      }
+
       return {
         title: /** @type {string} */ (vars.title) || '',
         date: vars.date,
@@ -54,7 +62,10 @@ export function filterAndSortPosts (pages) {
         // omitting them from the projection made both features dead code
         // and let a hostile `via:` URL bypass the URL_FIELDS build canary.
         via: typeof vars.via === 'string' ? vars.via : undefined,
-        updated: typeof vars.updated === 'string' ? vars.updated : undefined,
+        // YAML 1.1 parses an unquoted timestamp into a Date; accept both.
+        updated: vars.updated instanceof Date
+          ? vars.updated.toISOString()
+          : (typeof vars.updated === 'string' ? vars.updated : undefined),
         topic: vars.topic,
         // Preserve all mf-* fields
         ...Object.fromEntries(

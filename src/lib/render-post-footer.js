@@ -19,7 +19,7 @@ import { parseDateSafe } from './utils.js';
 export function PostFooter ({ authorName, compact, nonenglish, post }) {
   const dateObj = parseDateSafe(post.date);
   const isoDate = dateObj.toISOString();
-  const longDate = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const longDate = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const pageUrl = post.pageUrl || '';
 
   if (compact) {

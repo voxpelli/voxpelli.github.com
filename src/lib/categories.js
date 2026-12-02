@@ -30,7 +30,9 @@ export const CATEGORIES = new Map([
   ['links', { collectionKey: 'tilPosts', feedUrl: '/links/all.xml', indexUrl: '/links/', feedSubtitle: 'Links' }],
   ['til', { collectionKey: 'tilPosts', feedUrl: '/til/feed.atom', indexUrl: '/til/', feedSubtitle: 'TIL' }],
   // Release posts: dedicated feed + index, absorbs into the /til/ superset too.
-  ['release', { collectionKey: 'releasePosts', feedUrl: '/releases/feed.atom', indexUrl: '/releases/', feedSubtitle: 'Releases' }],
+  // prev/next walks tilPosts like til and links: release pages sit in that
+  // merged stream, so walking releasePosts made the links one-directional.
+  ['release', { collectionKey: 'tilPosts', feedUrl: '/releases/feed.atom', indexUrl: '/releases/', feedSubtitle: 'Releases' }],
 ]);
 
 /**

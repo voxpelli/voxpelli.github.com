@@ -26,7 +26,7 @@ export function renderPostLike ({ authorName, compact, post }) {
   if (compact) {
     const dateObj = parseDateSafe(post.date);
     const isoDate = dateObj.toISOString();
-    const shortDate = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const shortDate = dateObj.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
     const pageUrl = post.pageUrl || '';
 
     return renderToStringSync(html`

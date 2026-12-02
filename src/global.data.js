@@ -145,7 +145,7 @@ export default async function globalData ({ pages }) {
   /** @type {Record<string, typeof blogPosts>} */
   const postsByYear = {};
   for (const post of blogPosts) {
-    const year = new Date(/** @type {string} */ (post.date)).getFullYear().toString();
+    const year = new Date(/** @type {string} */ (post.date)).getUTCFullYear().toString();
     if (!postsByYear[year]) postsByYear[year] = [];
     postsByYear[year].push(post);
   }
