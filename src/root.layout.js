@@ -141,7 +141,7 @@ export default function rootLayout ({ children, page, scripts = [], styles = [],
       <aside class="sidebar h-card p-author">
         <header class="brand-header">
           ${vars.frontpage
-? html`<h1 class="title"><a href="/" class="p-name u-url">${authorName}</a></h1>`
+? html`<h1 class="title"><a href="/" class="p-name u-url" rel="me">${authorName}</a></h1>`
 : html`<p class="title"><a href="/" class="p-name u-url">${authorName}</a></p>`}
           <p class="subtitle p-summary">Things <a rel="me" href="/about/">about me</a> and the world around us</p>
         </header>
@@ -182,7 +182,12 @@ export default function rootLayout ({ children, page, scripts = [], styles = [],
       </aside>
 
       <main id="main-content" class=${`content-area${vars.hfeed ? ' h-feed' : ''}`}>
-        ${vars.hfeed ? html`<span class="sr-only p-name">${blogName}</span>` : ''}
+        ${vars.hfeed
+          // The feed's own name and author. The sidebar h-card sits outside <main>,
+          // so without this the h-feed had no author (Jekyll's h-feed was on
+          // <html> and contained it). Same name the Atom feeds use.
+          ? html`<span class="sr-only p-name">${String(vars.feedTitle || blogName)}</span><a class="p-author h-card" href="/" hidden>${authorName}</a>`
+          : ''}
         ${rawHtml(children)}
       </main>
     </div>

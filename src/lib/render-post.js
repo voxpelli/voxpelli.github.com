@@ -216,6 +216,13 @@ function renderBookmarkCard ({ content, nonenglish, post, swedish }) {
           </h3>
         </div>
         <span class="p-category" hidden>links</span>
+        ${safeBookmarkUrl
+          // The title links to the bookmarked page (u-bookmark-of), so without
+          // this the h-entry had no permalink at all (Jekyll's had one). A
+          // <data> carries u-url for parsers without adding a click target
+          // under the card cover.
+          ? html`<data class="u-url u-uid" value=${safeUrl} hidden></data>`
+          : ''}
         ${rawHtml(excerpt.excerptHtml)}
         <div class="til-card-footer">
           ${rawHtml(excerpt.readMoreHtml)}

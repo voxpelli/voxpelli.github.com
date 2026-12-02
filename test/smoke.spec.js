@@ -381,6 +381,24 @@ test('page language follows the post: Swedish posts without lang are Swedish', a
   assert.match(about, /<html lang="en"/, 'non-post pages stay English');
 });
 
+test('every h-entry card in listings carries a u-url permalink', async () => {
+  // Bookmark cards link their TITLE to the bookmarked page (u-bookmark-of), so
+  // they once shipped with no permalink at all.
+  for (const listing of ['public/index.html', 'public/links/index.html', 'public/til/index.html']) {
+    const html = await readFile(listing, 'utf8');
+    const cards = html.split(/<article class="h-entry/).slice(1).map(c => c.split('</article>')[0] ?? '');
+    assert.ok(cards.length > 0, `${listing} has no h-entry cards`);
+    for (const card of cards) assert.match(card, /class="u-url u-uid"/, `${listing}: an h-entry lacks u-url`);
+  }
+});
+
+test('homepage h-feed names its author', async () => {
+  const html = await readFile('public/index.html', 'utf8');
+  const main = html.split('<main')[1] ?? '';
+  assert.match(main, /class="p-author h-card" href="\/"/);
+  assert.match(html, /class="p-name u-url" rel="me"/);
+});
+
 test('article page has webmention form', async () => {
   const html = await readFile('public/2019/10/use-type-script-3-7-to-generate/index.html', 'utf8');
   assert.match(html, /webmention/);
