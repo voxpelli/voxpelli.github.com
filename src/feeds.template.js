@@ -1,6 +1,6 @@
 import { escapeXml } from './lib/escape.js';
 import { getSiteVars } from './lib/get-site-vars.js';
-import { renderRssEntry } from './lib/render-rss-entry.js';
+import { entryUpdatedDate, feedDate, renderRssEntry } from './lib/render-rss-entry.js';
 
 /** @import { TemplateOutputOverride } from './global-types.d.ts' */
 
@@ -28,7 +28,6 @@ export const dataDeps = [
  */
 export default async function * feedsTemplate ({ data, vars }) {
   const { authorEmail, authorName, blogName, feedUidBase, pushHub, siteUrl } = getSiteVars(vars);
-  const now = new Date().toISOString();
 
   /**
    * @param {string} key
@@ -61,9 +60,21 @@ export default async function * feedsTemplate ({ data, vars }) {
     const entries = posts.map(post => {
       // global.data.js pre-renders content onto every blog + til-superset
       // post — the members of every feed below.
-      const html = typeof post.content === 'string' ? post.content : '';
+      const html = typeof post.content === 'string'
+        // markdown-it-anchor's `tabindex="-1"` makes headings in-page focus
+        // targets. Meaningless in a feed reader, and it would make every
+        // pre-migration entry's content differ from what Jekyll served.
+        // Headings are the only elements rendered content gives `-1`.
+        ? post.content.replaceAll(' tabindex="-1"', '')
+        : '';
       return renderRssEntry({ content: html, post, siteUrl, uidBase: feedUidBase });
     });
+
+    // Feed-level <updated> = the newest entry, not the build time (Jekyll used
+    // `site.time`). Rebuilding without content changes now yields byte-identical
+    // feeds, so readers and WebSub aren't told about phantom updates.
+    const newest = Math.max(...posts.map(post => entryUpdatedDate(post)?.getTime() ?? 0));
+    const feedUpdated = feedDate(newest > 0 ? new Date(newest) : new Date());
 
     return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -72,7 +83,7 @@ export default async function * feedsTemplate ({ data, vars }) {
  <link href="${escapeXml(siteUrl + selfUrl)}" rel="self" type="application/atom+xml" />
  ${pushHub ? `<link href="${escapeXml(pushHub)}" rel="hub" />` : ''}
  ${htmlUrl ? `<link href="${escapeXml(siteUrl + htmlUrl)}" type="text/html" />` : ''}
- <updated>${now}</updated>
+ <updated>${feedUpdated}</updated>
  <id>${escapeXml(siteUrl + (feedId || selfUrl))}</id>
  <author>
    <name>${escapeXml(authorName)}</name>

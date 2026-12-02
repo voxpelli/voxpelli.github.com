@@ -232,6 +232,42 @@ test('feed entries emit both <published> and <updated>', async () => {
   }
 });
 
+const BUILT_FEEDS = [
+  'all.xml', 'english.xml', 'stream.xml', 'links/all.xml', 'til/feed.atom', 'releases/feed.atom',
+];
+
+test('feed timestamps keep the Jekyll string shape — whole seconds, +00:00', async () => {
+  // Readers that key on <updated> treat a changed string as an edited entry.
+  // Jekyll served `2019-10-07T15:42:27+00:00`; `.043Z` would resurface it.
+  const shape = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/;
+  for (const feed of BUILT_FEEDS) {
+    const xml = await readFile(`public/${feed}`, 'utf8');
+    const stamps = [...xml.matchAll(/<(?:updated|published)>([^<]*)</g)].map(m => m[1] ?? '');
+    assert.ok(stamps.length > 0, `${feed} has no timestamps`);
+    for (const stamp of stamps) assert.match(stamp, shape, `${feed}: "${stamp}"`);
+  }
+  const all = await readFile('public/all.xml', 'utf8');
+  assert.match(all, /<updated>2019-10-07T15:42:27\+00:00<\/updated>\s*<id>http:\/\/voxpelli\.com\/2019\/10\/use-type-script-3-7-to-generate<\/id>/);
+});
+
+test('feed-level <updated> is the newest entry, not the build time', async () => {
+  for (const feed of BUILT_FEEDS) {
+    const xml = await readFile(`public/${feed}`, 'utf8');
+    const [head = '', ...entries] = xml.split('<entry>');
+    const feedUpdated = head.match(/<updated>([^<]*)</)?.[1];
+    const entryUpdated = entries.map(e => e.match(/<updated>([^<]*)</)?.[1] ?? '').toSorted();
+    if (entryUpdated.length === 0) continue;
+    assert.equal(feedUpdated, entryUpdated.at(-1), `${feed} feed-level <updated>`);
+  }
+});
+
+test('feed content drops the in-page heading tabindex', async () => {
+  for (const feed of BUILT_FEEDS) {
+    const xml = await readFile(`public/${feed}`, 'utf8');
+    assert.doesNotMatch(xml, /tabindex=&quot;-1&quot;/, `${feed} leaks markdown-it-anchor's tabindex`);
+  }
+});
+
 test('TIL Atom feed exists with valid structure', async () => {
   await access('public/til/feed.atom');
   const xml = await readFile('public/til/feed.atom', 'utf8');

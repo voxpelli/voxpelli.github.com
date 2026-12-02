@@ -50,6 +50,30 @@ function buildEntryId (post, uidBase, dateObj) {
 }
 
 /**
+ * Format a date the way Jekyll's `date_to_xmlschema` did for this site: UTC,
+ * whole seconds (truncated), `+00:00` offset. Feed readers that key on
+ * `<updated>` see a changed string as an edited entry, so cutover must not
+ * turn `…:27+00:00` into `…:27.043Z`.
+ *
+ * @param {Date} date
+ * @returns {string}
+ */
+export function feedDate (date) {
+  return date.toISOString().replace(/\.\d{3}Z$/, '+00:00');
+}
+
+/**
+ * The instant an entry was last updated: `updated` if set, else `date`.
+ *
+ * @param {Record<string, unknown>} post
+ * @returns {Date | undefined}
+ */
+export function entryUpdatedDate (post) {
+  const source = post.updated || post.date;
+  return source ? new Date(/** @type {string} */ (source)) : undefined;
+}
+
+/**
  * Render a single Atom feed entry
  *
  * @param {object} options
@@ -61,11 +85,8 @@ function buildEntryId (post, uidBase, dateObj) {
  */
 export function renderRssEntry ({ content, post, siteUrl, uidBase }) {
   const dateObj = post.date ? new Date(/** @type {string} */ (post.date)) : new Date();
-  const publishedIso = dateObj.toISOString();
-  const updatedSource = post.updated
-    ? new Date(/** @type {string} */ (post.updated))
-    : dateObj;
-  const updatedIso = updatedSource.toISOString();
+  const publishedIso = feedDate(dateObj);
+  const updatedIso = feedDate(entryUpdatedDate(post) || dateObj);
   const pageUrl = typeof post.pageUrl === 'string' ? post.pageUrl : '';
   const postUrl = safePostUrl(`${siteUrl}${pageUrl}`);
   const entryId = buildEntryId(post, uidBase, dateObj);
