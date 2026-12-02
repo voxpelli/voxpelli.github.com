@@ -1,15 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * The service worker precaches HTML only; styles and scripts are cached at
- * runtime. Before that, every page — even /offline/ — rendered unstyled once
- * the network was gone, because the hashed CSS was never in the cache.
+ * The worker precaches the hashed CSS/JS the homepage uses at install, and
+ * caches hashed bundles at runtime. Before that, every page — even /offline/ —
+ * rendered unstyled once the network was gone; and with runtime caching alone,
+ * still did on the very first visit.
  */
 test('offline pages keep their styles', async ({ context, page }) => {
+  // ONE visit, no reload: the installing page fetched its CSS before the
+  // worker controlled it, so the bundles must come from the install precache.
   await page.goto('/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  // Second load: now controlled by the worker, so its asset fetches are cached.
-  await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
 
   await context.setOffline(true);

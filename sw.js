@@ -24,6 +24,29 @@ async function updateStaticCache () {
     OFFLINE_FALLBACK_URL,
     '/',
   ]);
+
+  // The page that installs this worker fetched its CSS/JS before the worker
+  // controlled it, so runtime caching never sees them: precache the hashed
+  // bundles the homepage references, or the first offline page is unstyled.
+  const home = await cache.match('/');
+  if (home) {
+    const html = await home.text();
+    const assets = [...html.matchAll(/(?:href|src)="(\/[^"]+-[A-Z0-9]{8}\.(?:css|js))"/g)].map(match => match[1]);
+    await cache.addAll([...new Set(assets)]);
+  }
+}
+
+/**
+ * Content-hashed bundles (`/global-SG5QK7VL.css`) are immutable per build, so
+ * they are safe to cache at runtime. Unhashed paths are not: `npm run dev`
+ * serves `/global.css` under a never-changing cache name, and caching it would
+ * pin a stale stylesheet until the worker is replaced.
+ *
+ * @param {URL} url
+ * @returns {boolean}
+ */
+function isHashedAsset (url) {
+  return /-[A-Z0-9]{8}\.(?:css|js)$/.test(url.pathname);
 }
 
 // Install: pre-cache essential assets, then activate immediately so the
@@ -49,7 +72,7 @@ self.addEventListener('activate', (event) => {
 });
 
 // Fetch: network-first for HTML (with runtime cache warming + offline fallback),
-// cache-first for other assets (styles and scripts are runtime-cached).
+// cache-first for other assets (hashed styles and scripts are cached).
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -93,14 +116,16 @@ self.addEventListener('fetch', (event) => {
 
         return fetch(request)
           .then((response) => {
-            // Same-origin styles and scripts are content-hashed and the cache
-            // is per build, so caching them is safe — and without it every
-            // page (even /offline/) rendered unstyled once offline.
-            if (response.ok && (request.destination === 'style' || request.destination === 'script')) {
+            // Without this every page (even /offline/) rendered unstyled once
+            // offline. Only content-hashed bundles: see isHashedAsset().
+            if (response.ok && isHashedAsset(url)) {
               const copy = response.clone();
-              caches.open(CACHE_NAME)
-                .then((cache) => cache.put(request, copy))
-                .catch(() => { /* ignore cache put errors */ });
+              // waitUntil keeps the worker alive until the write lands.
+              event.waitUntil(
+                caches.open(CACHE_NAME)
+                  .then((cache) => cache.put(request, copy))
+                  .catch(() => { /* ignore cache put errors */ })
+              );
             }
             return response;
           })
