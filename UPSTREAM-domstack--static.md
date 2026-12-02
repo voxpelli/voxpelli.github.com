@@ -1,89 +1,64 @@
+Tracks `@domstack/static` (bcomnes/domstack), the static site generator, and
+its `@domstack/sync` watch/serve layer. Last verified against **12.4.0**
+(`@domstack/sync` 0.1.0) on 2026-12-02.
+
 ## Feature Requests
 
-- **pageUrl not available to layouts** (2026-03-24) — **FIXED in v12:** [PR #250](https://github.com/bcomnes/domstack/pull/250) added `PageInfo.url`; both layouts now prefer it. The path/`vars.pageUrl` fallback remains useful for manually rendered template pages without a `page` object. See `domstack-issues/12-pageurl-not-available-in-layouts.md`.
-  Ownership: upstream fixed; site adopted · Workaround: fallback only
+- **`--copy <dir>` silently drops the top-level directory — wants a prefix-preserving mode or a loud docs warning** (2026-07-16) — `--copy images` becomes the glob `images/**` handed to cpx2 (`lib/build-copy/index.js`), so files land relative to the glob base: `images/2015-03-15/iosbug.gif` → `public/2015-03-15/iosbug.gif`, never `public/images/…`. On a migration that is destructive at a distance: every historical `/images/` and `/media/` URL on this site 404'd in the built output while the build stayed green. Given the #252 rejection rationale ("set up the copy dir and whatever structure you want in it"), the flattening is presumably by design, so the ask is an opt-in prefix-preserving form (e.g. `--copy images:images`) or a prominent docs warning that `--copy` copies *contents*. The v12 [assets docs](https://github.com/bcomnes/domstack/blob/v12.0.0/docs/assets/README.md#--copy-directories) illustrate destination-relative output but carry no warning. **Re-verified 12.4.0:** `lib/build-copy/` is byte-identical to 12.0.1. [upstream: not yet filed]
+  Ownership: shared · Workaround: full — double-nest (`images/images/`, `images/badges/`), and the flattening is now *relied on* by the `legacy/` copy root; smoke fences walk every built page for dead `/images/` + `/media/` URLs
 
-- **Export PageData, PageInfo types from package entry** (2026-03-24) — **FIXED in v12:** [PR #241](https://github.com/bcomnes/domstack/pull/241) shipped public types; v12 exposes type-only exports from `@domstack/static/types.js`, with `PageData` also exported at the root. The site uses the public `PageData` and `TemplateOutputOverride` types; broader inline parameter typing is optional. See `domstack-issues/01-export-pagedata-types.md`.
-  Ownership: upstream fixed; site adopted
+- **`domstack build` refuses to hand off to a watcher that already has identical `--copy` flags** (2026-12-02) — 12.2 added build → watcher hand-off, but `lib/cli/watch-build.js` refuses whenever *any* output flag is supplied (`outputFlags = ['copy', 'drafts', …]`), without comparing it to the options the watcher itself was started with. A site whose `build` and `dev` scripts both pass `--copy images --copy media` can therefore never hand off: `npm run build` while `npm run dev` runs always errors with "use --replace-watch". Ask: record the watcher's output options in its session entry and delegate when the build's options match. (Before 12.4 this was worse here — the script's `rm -rf public` ran *before* DomStack refused, wiping the watcher's output; dropping that for 12.4's built-in clean fixed our half.) [upstream: not yet filed]
+  Ownership: upstream · Workaround: partial — stop `npm run dev` before `npm run build`, or opt into `--replace-watch`, which silently ends the dev server
 
-- **Templates should receive global.data.js output** (2026-03-24) — **FIXED with a changed API in v12:** [PR #240](https://github.com/bcomnes/domstack/pull/240) was superseded by explicit `dataDeps` and a separate `data` argument, not global-data keys in `vars`. Feeds, tags and topics subscribe directly; `pages[0]` in `global.data.js` is now used for assets, not collection access. See `domstack-issues/09-global-data-not-available-to-templates.md` and the [v12 migration guide](https://github.com/bcomnes/domstack/blob/v12.0.0/docs/migrations/v12-migration.md#global-data-subscriptions-and-page-introspection).
-  Ownership: upstream fixed; site adopted
+- **A supported way to reach `fingerprint` — or an `exports` map that names it** (2026-12-02) — `test/domstack-migration.spec.js` imports `@domstack/static/lib/build-pages/global-data/fingerprint.js` to prove post collections fingerprint stably (the watch-mode regression class from the 2026-11-13 review). It resolves only because the package ships **no `exports` map** (still true in 12.4.0). Adding one — which a package this size eventually should — would break the import without warning. Ask: export `fingerprint` (or a `testBuild()`-level stability assertion) from a public entry, or list the path in the future `exports` map. [upstream: not yet filed]
+  Ownership: upstream · Workaround: full today, fragile — the deep import carries a comment pointing here
 
-- **PageData.vars getter creates fresh objects on each access** (2026-04-13) — **FIXED/changed in v12:** [PR #242](https://github.com/bcomnes/domstack/pull/242) improved errors and [PR #243](https://github.com/bcomnes/domstack/pull/243) caches the shallow-frozen vars cascade. Write-through is still unsupported; strict-mode assignment throws rather than silently mutating a discarded object. Global data is separate from vars.
-  Ownership: upstream fixed; site enriches separate returned records
-
-- **`--copy` for individual files** (2026-03-24) — **DECLINED:** [PR #252](https://github.com/bcomnes/domstack/pull/252) was closed unmerged and [issue #236](https://github.com/bcomnes/domstack/issues/236) is closed as not planned. `--copy` remains directory-only. v12 also offers a native service-worker convention at `/service-worker.js`, but adopting it is a separate decision from this site's `/sw.js` and build-version substitution. See `domstack-issues/10-service-worker-management.md`.
-  Ownership: us · Workaround: keep the current build substitution and watch-start copy unless a service-worker migration is deliberately evaluated
-
-- **`--copy <dir>` silently strips the top-level directory — wants a prefix-preserving mode or a loud docs warning** (2026-07-16) — `--copy images` becomes the glob `images/**` handed to cpx2 (`lib/build-copy/index.js`), so files land relative to the glob base: `images/2015-03-15/iosbug.gif` → `public/2015-03-15/iosbug.gif`, never `public/images/…`. Nothing in the docs says the top-level segment is dropped, and on a migration the effect is destructive at a distance: every historical in-content URL under `/images/` and `/media/` on this site 404'd in the built output while the build stayed green (confirmed as a review major, invisible to the pipeline). Given the #252 rejection rationale ("set up the copy dir and whatever structure you want in it"), the flattening is presumably by design — so the ask is either an opt-in prefix-preserving form (e.g. `--copy images:images`) or a prominent docs warning that `--copy` copies *contents*, not the directory.
-  **v12 update:** [assets documentation](https://github.com/bcomnes/domstack/blob/v12.0.0/docs/assets/README.md#--copy-directories) now illustrates destination-relative contents, but no prefix-preserving option or explicit flattening warning was found. Ownership: shared · Workaround: double-nest legacy assets and keep the smoke fence
+- **Generated-page ownership in watch mode** (2026-11-13) — template-owned outputs (tag and topic pages) that stop being generated stay behind in a reused watch output directory, because nothing owns their removal. 12.4's default clean fixes this for one-shot builds only; watch mode deliberately does not clean. A per-template output manifest that watch can diff would close it. Last checked on 12.0.1, not re-run on 12.4.0. [upstream: not yet filed]
+  Ownership: upstream · Workaround: partial — restart `npm run dev` after removing a tag/topic; production builds are clean
 
 ## Bugs
 
-- **Published `.d.ts` files fail `tsc` — every v11 release** (2026-07-11) [degraded] — **Public-entry failures fixed in v12.0.1:** [PR #300](https://github.com/bcomnes/domstack/pull/300) repaired the v12 declarations. Clean packed consumers of both public entries passed TS 6 and TS 7.1 beta with `skipLibCheck: false`; see [PR #32 verification](https://github.com/voxpelli/voxpelli.github.com/pull/32#issuecomment-6841180944). The v11 report remains historical in `domstack-issues/15-broken-dts-under-skiplibcheck.md`.
-  **Remaining upstream limitations:** checking every declaration still reports missing `HandlebarsTemplateDelegate` and `@11ty/dependency-tree` types; deep HTML/Markdown builder signatures reject explicit `options: undefined` under `exactOptionalPropertyTypes`. These were not reached by the clean public-entry checks. [PR #331](https://github.com/bcomnes/domstack/pull/331) later removed the packed-consumer matrix. The site's `skipLibCheck` now remains enabled for a different dependency, not DomStack.
+- **`@domstack/sync` 0.1.0 publishes declarations that import `ws` without depending on `@types/ws`** (2026-12-02) [minor] — `lib/sockets.d.ts` does `import { WebSocketServer, WebSocket } from 'ws'`, but `@types/ws` sits in `devDependencies`. Any consumer of `@domstack/static@12.4.0` with `skipLibCheck: false` gets `TS7016: Could not find a declaration file for module 'ws'` from a type-only `import { DomStack } from '@domstack/static'`. This regressed the public-entry declaration fix of 12.0.1 (PR #300), which had passed exactly that check. Fix: move `@types/ws` to `dependencies` (the pattern for types re-exposed in a public `.d.ts`). Reproduced with a two-line consumer on 12.4.0. [upstream: bcomnes/domstack-sync — not yet filed]
+  Severity: minor · Ownership: upstream · Workaround: full — this repo already runs `skipLibCheck: true` (see `tsconfig.json`)
 
-- **markdown-it-highlightjs renders bare `<pre><code>` without `.highlight` wrapper** (2026-04-13) [degraded] — **FIXED for v12 defaults:** DomStack's default CSS now imports matching highlight.js light/dark themes, with `pre` overflow supplied by mine.css. The markup remains bare `pre > code.hljs`; the site's custom accessible theme and overflow rules are still intentional.
-  Ownership: upstream fixed; site keeps its custom styling
+- **Stale `pretty@2.0.0` dependency drags in an old js-beautify and a deprecated glob** (2026-12-02) [minor] — `lib/build-pages/page/page-data.js` imports `pretty` (last published 2022), which pins `js-beautify ^1.6.12`. That keeps `glob@10` (npm-deprecated) and an old `editorconfig` in every consumer's tree, and is exactly where `npm audit fix` had to *downgrade* (js-beautify 1.15.4 → 1.14.8) to clear the advisories on this repo. Built HTML was byte-identical either way, so the dependency is pure liability. Ask: call `js-beautify` directly at a current version, or drop pretty-printing behind an option. [upstream: not yet filed]
+  Severity: minor · Ownership: upstream · Workaround: full — `npm audit fix` clears it today; the downgrade is invisible in output
 
-- **HTML builder doesn't strip YAML frontmatter** (2026-03-24) [degraded] — **Still present in v12.0.1:** HTML files render frontmatter as text; current docs describe adjacent vars files. Whether upstream considers HTML frontmatter a supported feature is unverified.
-  Severity: degraded · Ownership: upstream · Workaround: full — use `page.vars.js` alongside `page.html`
+- **HTML builder does not strip YAML frontmatter** (2026-03-24) [degraded] — `page.html` files render their frontmatter as literal text; only the Markdown source preparation parses it. The docs describe adjacent `page.vars.js` files instead, so whether HTML frontmatter is meant to be supported is unclear — a one-line docs statement either way would settle it. **Re-verified 12.4.0.** [upstream: not yet filed]
+  Severity: degraded · Ownership: upstream · Workaround: full — `page.vars.js` beside `page.html` (about, colophon)
 
 ## Upstream Opportunities
 
-- **Native async-htm-to-string support** (2026-03-24) — **Documentation fixed in v12:** [PR #247](https://github.com/bcomnes/domstack/pull/247) documented the alternative. The bundled v12 default is now `fragtml`, not htm/preact; this site's custom layout still uses async-htm-to-string. See `domstack-issues/14-native-async-htm-to-string-support.md`.
-  Source: src/root.layout.js, src/article.layout.js, src/lib/ · Merge readiness: needs-redesign
-  Ownership: us · Workaround: full — manual import in each file, permanently
+- **Shared post-collection helper** (2026-03-24) — `src/lib/posts.js` filters and sorts posts for both `global.data.js` and the templates. v12's `dataDeps` removed the need to re-derive collections in templates, but a small built-in collection/query helper (by directory, by var, sorted by date) would still remove boilerplate every blog on DomStack writes.
+  Source: src/lib/posts.js · Merge readiness: proof-of-concept · Ownership: us · [upstream: not yet filed]
 
-- **Shared filterAndSortPosts helper pattern** (2026-03-24) — Extracted shared post-filtering logic that both `global.data.js` and templates need. DomStack could provide a built-in collection/query API.
-  Source: src/lib/posts.js · Merge readiness: proof-of-concept
-  Ownership: us · Workaround: full — shared helper in consumer project · [upstream: not yet filed]
+## Resolved
 
-## Cross-Vendor Inconsistencies
+The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239, PRs #240–#253, index #248) is fully settled. The drafts were deleted on 2026-12-02 once every item had shipped, been declined or been adopted; they remain in git history before that date.
 
-_No entries yet._
+| Draft | Ask | Outcome | Site today |
+|---|---|---|---|
+| 01 | Public `PageData`/`PageInfo` types | Fixed, #241 | Uses `@domstack/static/types.js` |
+| 02, 07 | `vars` getter docs and resilience | Fixed, #242/#243 (cached, shallow-frozen vars) | Enrichment lives in returned data |
+| 03, 05, 06 | Rendering, template return types, layout composition docs | Fixed, #244–#246 | — |
+| 04 | Default CSS asset loaders | Fixed, #249 | No `esbuild.settings.js` needed |
+| 08 | Programmatic API for tests | Fixed, #251 (`testBuild()`) | Tests use `DomStack` directly |
+| 09 | Global data in templates | Fixed with a different API, #240 → v12 `dataDeps`/`data` | Feeds, tags, topics subscribe via `dataDeps` |
+| 10 | `--copy` for single files | **Declined**, #252 / #236 | `sw.js` stays a `sed` step in `package.json` |
+| 11 | Native redirects | Docs only, #253 | `src/redirects.template.js` |
+| 12 | `pageUrl` in layouts | Fixed, #250 (`PageInfo.url`) | Layouts prefer `page.url`; `vars.pageUrl` fallback only for template-made pages |
+| 14 | async-htm-to-string as a template option | Docs only, #247 (v12 default is `fragtml`) | Manual imports, permanently |
+| 15 | v11 `.d.ts` broken under `skipLibCheck: false` | Fixed in 12.0.1, #300 — then regressed via `@domstack/sync`, see Bugs | `skipLibCheck: true` |
+| — | highlight.js output lacks theme CSS | Fixed in v12 defaults | Site keeps its own AA palette |
+| — | One-shot builds leave stale output | Fixed in 12.4.0 (default `clean`) | `npm run clean &&` dropped from builds |
 
 ## Trend Reviews
 
-### Review — 2026-11-13
+### Review — 2026-12-02 (v12.4.0)
 
-- **v12.0.1 is installed.** The previous release gate and adoption sequence are superseded. The site has adopted public types, `PageInfo.url` and the v12 subscription API.
-- **Migration follow-up:** data-dependent posts cannot be pre-rendered while `global.data.js` is resolving; the site now fails the build with the post path and original cause instead of publishing incomplete listings. Supporting those posts requires a different rendering/data design.
-- **Watch and output ownership:** ordinary post collections can now be fingerprinted without dropping defined values. DomStack 12.0.1 still leaves obsolete template-owned tag/topic pages in a reused watch output directory; generated-page ownership is a separate possible migration. Production and draft builds clean `public/` first.
-- **Declarations:** public-entry checks pass, but the all-declarations and strict optional-property limitations above remain. Keep those distinct from the fixed public-entry failures.
-
-### Review — 2026-07-11
-
-_Historical snapshot; superseded by the v12 review above._
-
-- **The batch landed; none of it shipped.** Of the 13 PRs (#240–#253), **11 are MERGED** (#240 Apr 20; #241, #242, #250 May 24; #243–#246 Jun 26; #247, #249, #251 Jun 27), **#252 was CLOSED unmerged** (rejected — see the `--copy` entry), and **#253 is still OPEN** (redirect-pattern docs). The 2026-04-19 review recorded all 13 as "OPEN · MERGEABLE"; that is three months stale and was wrong in both directions.
-- **The external gate is the whole story.** The latest published release is **v11.0.3 (2026-02-21)**, which predates *every* merge above. `@domstack/static@11.0.3` is what we build against, so **not one workaround can be removed yet**, no matter how many PRs merged. The adoption checklist below is entirely release-gated; the merge dates are noise until bcomnes cuts a release.
-- **One item is permanently ours.** `--copy` for individual files was rejected on design grounds, not deferred. The beads issue to remove the `cp sw.js` workaround is invalid and should be dropped — there is nothing to wait for. Our build needs the `sed`/`__BUILD_VERSION__` substitution regardless, so `--copy` would not have helped even if it had landed.
-- **Escalate:** the broken `.d.ts` bug (new above) is the only item still worth filing — it affects every consumer with `skipLibCheck: false` and has no upstream issue. Draft is ready and unfiled.
-- **Still valid, unfiled:** the markdown-it-highlightjs dead-CSS bug and the HTML-frontmatter bug. Neither was in the #227–#239 batch and neither has an upstream issue.
-- **Next review trigger:** a new `@domstack/static` release on npm. Watch the tag, not the PRs.
-
-### Review — 2026-04-19
-
-- **13 DomStack proposals filed and merge-ready** — `voxpelli/voxpelli.github.com#32` surfaced 13 friction points captured as `domstack-issues/01-14-*.md`. Maintainer bcomnes filed 13 tracking issues (#227–#239) and opened 13 matching PRs (#240–#253), each through 3–6 review cycles, indexed by #248. Resolution shape varied: API changes got behaviour PRs; documentation-request proposals got docs-only PRs, sometimes with the original ask narrowed (#237 "native redirect support" became #253 "document the template pattern").
-- *(Superseded by the 2026-07-11 review above: the "all OPEN · MERGEABLE" status no longer holds.)*
-
-## Adoption Checklist (post-merge)
-
-Status against `@domstack/static@12.0.1`; historical proposals may have changed shape before release.
-
-| PR | Tracker | v12.0.1 status | Site action |
-|---|---|---|---|
-| #240 | #235 | **Fixed, API changed** | Adopted `dataDeps`/`data`; do not move collections into `vars`. |
-| #241 | #227 | **Fixed** | Public `PageData` and `TemplateOutputOverride` types adopted via `types.js`; broader parameter typing is optional. |
-| #250 | #238 | **Fixed** | Both layouts prefer `page.url`; preserve fallbacks for template-created pages. |
-| #252 | #236 | **Rejected**, issue closed | Keep the `/sw.js` substitution; evaluate native service-worker support separately. |
-| #242 | #233 | **Fixed** | Error context shipped; write-through remains unsupported. |
-| #243 | #228 | **Fixed, semantics changed** | Vars are cached and shallow-frozen; keep enrichment in returned data. |
-| #244–#246 | #229, #231, #232 | **Fixed** | Rendering, template return types and layout composition documented; v12 no longer passes source `pages` to consumers. |
-| #247 | #239 | **Fixed, docs** | Keep custom async-htm-to-string imports; the v12 default is `fragtml`. |
-| #249 | #230 | **Fixed** | Default asset loaders shipped; no local `src/esbuild.settings.js` to remove. |
-| #251 | #234 | **Fixed** | `testBuild()` and copy path resolution shipped; adoption is optional. |
-| #253 | #237 | **Fixed, scope changed** | Generated pages and redirect recipe shipped; the existing redirect template can remain. |
-
-The old release-gated beads `2vy`, `6pz` and `ung` need reconciliation against the work already adopted, not blind execution. The `bpz` copy-file request was rejected.
+- **Adopted:** 12.4's default destination clean replaces the site's own `rm -rf public`. Verified with a stale-file probe; the post-build `sw.js`/`404.html` steps still run after DomStack.
+- **New in 12.1–12.4 and relevant here:** watcher hand-off (`domstack build` → running `--watch`), `domstack sessions`, `--replace-watch`, `--port`. The hand-off is unusable for this site because of the `--copy` refusal above.
+- **New friction filed above:** the `@domstack/sync` `ws` typings regression, the stale `pretty` dependency, the `--copy` hand-off refusal, and the private `fingerprint` path.
+- **Re-confirmed unchanged:** `--copy` flattening, HTML frontmatter, no `exports` map.
+- **Pruned:** the 2026-04-19 and 2026-07-11 reviews and the adoption checklist. Their one durable lesson: *watch the npm release, not the PR merges.* Eleven PRs had merged for months while the published release still predated all of them.
+- **Next review trigger:** the next `@domstack/static` or `@domstack/sync` release.

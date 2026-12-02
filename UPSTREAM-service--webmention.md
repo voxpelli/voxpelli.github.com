@@ -2,6 +2,13 @@ Tracks the webmention service this site embeds — the endpoint at
 `webmention.herokuapp.com` and its client script `cutting-edge.js`, both
 voxpelli's own. A rewrite is planned; these are the defects this site sees today.
 
+**Liveness is unverified (2026-12-02).** Every page links the endpoint through
+`webmentionEndpoint` in `src/global.vars.js`, and the cutover keeps that link,
+but the endpoint could not be reached from the review environment (blocked by
+its network proxy, not confirmed down). The site's other Heroku endpoint,
+`micropub-to-github.herokuapp.com`, was dropped by the migration. Check that
+both still answer from a normal network before relying on either.
+
 ## Feature Requests
 
 _No entries yet._

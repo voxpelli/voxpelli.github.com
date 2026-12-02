@@ -1,4 +1,4 @@
-Tracks `plugin:impeccable`, the frontend-design skill (installed as a Claude Code plugin, not an npm dependency).
+Tracks `plugin:impeccable`, the frontend-design skill (installed as a Claude Code plugin, not an npm dependency). Entries are as last observed on 2026-07-11; the plugin is not available in cloud sessions, so they have not been re-verified since.
 
 ## Feature Requests
 

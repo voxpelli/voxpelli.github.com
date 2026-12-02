@@ -1,3 +1,8 @@
+Tracks `liggare`, the expiring-TODO register (local `.liggare/` SQLite ledger,
+gitignored) used for this repo's `[review:…]` / `[pkg@>=x]` tripwires. Not
+installed in CI or cloud sessions, so entries here are as last observed locally
+(0.6.0, 2026-07-16).
+
 ## Feature Requests
 
 _No entries yet._

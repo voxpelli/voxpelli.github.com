@@ -1,15 +1,19 @@
+Tracks `async-htm-to-string` (voxpelli's own), the `html` tagged template the
+layouts and components render with. Last verified against **5.0.2** on 2026-12-02.
+Everything here is self-serve: no third party to wait on.
+
 ## Feature Requests
 
-- **Per-attribute sanitization hook** (2026-04-19) — Allow consumers to register validators keyed on attribute name (`href`, `src`, `action`, `formaction`) that run before interpolation, rejecting or rewriting unsafe values. Rationale: defense-in-depth against call-site forgetfulness. This project currently requires every `href=${...}` site to remember `safePostUrl(url)` (a scheme-allowlist helper). The default `html` tagged template attribute-escapes `<>`, but does NOT block `javascript:` / `data:` / `vbscript:` schemes — `encodeURI` passes `:` through unchanged. A hook could let the consumer register `{ href: safePostUrl, src: safeSrcUrl }` once and get safe-by-default href interpolation everywhere. See also beads `voxpelli.github.com-dor` (research task quantifying href interpolation exposure in this project).
-  Ownership: us · Workaround: full — per-site `safePostUrl(url)` wrapping at every `href=${...}` position in `html` templates
+- **Per-attribute sanitization hook** (2026-04-19) — Let consumers register validators keyed on attribute name (`href`, `src`, `action`, `formaction`) that run before interpolation. The default `html` template attribute-escapes `<>` but does not block `javascript:` / `data:` / `vbscript:` schemes (`encodeURI` passes `:` through), so this project has to remember `safePostUrl(url)` at every `href=${...}` site. Registering `{ href: safePostUrl, src: safeSrcUrl }` once would make href interpolation safe by default.
+  Ownership: us · Workaround: full — per-site `safePostUrl()` wrapping, plus the XSS smoke tests in `test/smoke.spec.js`
 
-- **Pins `@voxpelli/typed-utils` to `^4`, duplicating it for v5 consumers** (2026-07-11) — Moving this project's own direct dependency to `@voxpelli/typed-utils@5.0.0` leaves two copies in the tree: 5.0.0 at the top level and 4.3.0 nested under `async-htm-to-string@5.0.2`, which declares `"@voxpelli/typed-utils": "^4.0.0"`. Inert for a build-time-only SSG (the helpers are stateless assertions and no typed-utils value crosses the package boundary), but it blocks a clean dedupe and would cost real bytes for a bundled or runtime consumer. Widening the range to `^4 || ^5` — or bumping to `^5` — dedupes it for free. Upstream is voxpelli's own package, so this is self-serve rather than a wait on a third party.
-  Ownership: upstream · Workaround: full — the duplicate installs cleanly and is never exercised; no downstream code change needed
+- **Pins `@voxpelli/typed-utils` to `^4`, duplicating it for v5 consumers** (2026-07-11) — This repo depends on typed-utils 5.0.0 directly, so the tree carries 4.3.0 nested under `async-htm-to-string@5.0.2` as well. Inert for a build-time SSG (no typed-utils value crosses the package boundary), but it blocks a clean dedupe and costs real bytes for bundled or runtime consumers. Widening to `^4 || ^5`, or bumping to `^5`, dedupes it for free. **Re-verified 2026-12-02:** 5.0.2 is still the latest and still declares `^4.0.0`.
+  Ownership: us (upstream is our own package) · Workaround: full — the duplicate installs cleanly and is never exercised
 
 ## Bugs
 
-- **Whitespace collapsed between text nodes and interpolations** (2026-03-24) [degraded] — The `html` tagged template collapses whitespace between static text and interpolated values. `html\`Liked ${link}\`` renders as "Likedexample.com" with no space. Requires explicit `$\{' '}` workaround: `html\`Liked${' '}${link}\``. This is likely inherited from htm's HTML-mode whitespace normalization, but surprising for text content where whitespace is meaningful.
-  Severity: degraded · Ownership: us · Workaround: full — use explicit `${' '}` between text and interpolations
+- **Whitespace that contains a line break is dropped between text and an interpolation** (2026-03-24, narrowed 2026-12-02) [minor] — Re-tested on 5.0.2: `html\`<p>Liked ${x}</p>\`` renders `Liked example.com` correctly. The collapse only happens when the separator spans lines (`Liked⏎    ${x}` → `Likedexample.com`). That is htm's JSX-style rule (whitespace containing a newline is removed), inherited rather than invented, but it is invisible in prettily-indented templates and changes rendered text. Ask: document it in the README, since nothing in async-htm-to-string's docs mentions it.
+  Severity: minor · Ownership: us · Workaround: full — keep text and interpolation on one line, or use explicit `${' '}` (render-post-like.js, render-post-footer.js)
 
 ## Upstream Opportunities
 
