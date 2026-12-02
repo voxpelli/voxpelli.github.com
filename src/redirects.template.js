@@ -30,9 +30,11 @@ export default function redirectsTemplate () {
   return redirects.map(({ from, to }) => ({
     outputName: `${from}/index.html`,
     content: `<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta http-equiv="refresh" content="0;url=${escapeXml(to)}" />
+  <meta charset="utf-8" />
+  <title>Redirecting to ${escapeXml(to)}</title>
+  <meta http-equiv="refresh" content="0; url=${escapeXml(to)}" />
   <link rel="canonical" href="${escapeXml(to)}" />
 </head>
 <body>

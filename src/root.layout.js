@@ -82,7 +82,7 @@ export default function rootLayout ({ children, page, scripts = [], styles = [],
 
     <link rel="preconnect" href="https://fonts.bunny.net" />
     <link rel="preload" as="font" href="https://fonts.bunny.net/newsreader/files/newsreader-latin-400-normal.woff2" type="font/woff2" crossorigin="anonymous" />
-    <link href="https://fonts.bunny.net/css?family=jetbrains-mono:400,500,700|newsreader:400,400i,500,600,700|public-sans:400,500,600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=jetbrains-mono:400,500,700%7Cnewsreader:400,400i,500,600,700%7Cpublic-sans:400,500,600&display=swap" rel="stylesheet" />
 
     ${styles.map(href => html`<link rel="stylesheet" href=${href} />`)}
 
