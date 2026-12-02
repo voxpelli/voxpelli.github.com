@@ -11,6 +11,9 @@ import {
 } from 'node:fs/promises';
 
 import { DomStack } from '@domstack/static';
+// Deep import of a private module: it only resolves because @domstack/static
+// ships no `exports` map (still true in 12.4.0). Upstream ask tracked in
+// UPSTREAM-domstack--static.md.
 import { fingerprint } from '@domstack/static/lib/build-pages/global-data/fingerprint.js';
 
 import globalData from '../src/global.data.js';
