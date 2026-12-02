@@ -20,6 +20,11 @@
  * @returns {Promise<MarkdownIt>}
  */
 export default async function markdownItSettingsOverride (md) {
+  // DomStack enables markdown-it-emoji, whose shortcuts turn the author's own
+  // `:)` into 😃 (and `:smile:` codes into emoji). kramdown never did, so four
+  // published posts would silently change wording. Off entirely: no post
+  // relies on emoji shortcodes, and real emoji characters pass through as-is.
+  md.core.ruler.disable('emoji');
   wrapFence(md);
   wrapTable(md);
   wrapFiguredImage(md);

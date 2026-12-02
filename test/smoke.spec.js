@@ -361,6 +361,14 @@ test('TIL feed is the SWARM-12 superset — includes /links/ entries', async () 
   assert.equal(tilEntriesInLinks, 0, '/links/all.xml must not contain /til/ entries — subset is strict');
 });
 
+test('author-typed smileys are not rewritten into emoji', async () => {
+  // markdown-it-emoji (on by default in DomStack) turned `:)` into 😃 in
+  // published prose; Jekyll/kramdown left it alone.
+  const html = await readFile('public/2009/01/backchannels-och-googlebuggar/index.html', 'utf8');
+  assert.match(html, /:\)/, 'the original `:)` must survive');
+  assert.doesNotMatch(html, /\u{1F603}/u, 'no 😃 conversion');
+});
+
 test('article page has webmention form', async () => {
   const html = await readFile('public/2019/10/use-type-script-3-7-to-generate/index.html', 'utf8');
   assert.match(html, /webmention/);
