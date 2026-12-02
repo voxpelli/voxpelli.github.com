@@ -10,6 +10,27 @@ console.log('%cVoxPelli %c— Built with DomStack, async-htm-to-string, and a lo
 
 const STORAGE_KEY = 'theme';
 
+// localStorage THROWS (SecurityError) when the browser blocks site data. An
+// uncaught throw here once stopped the whole module before the drawer and the
+// web components were wired up, leaving mobile navigation unreachable. The
+// theme choice is a convenience: without storage it simply isn't remembered.
+
+/** @returns {string} */
+function readTheme () {
+  try {
+    return localStorage.getItem(STORAGE_KEY) || 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+/** @param {string} mode */
+function writeTheme (mode) {
+  try {
+    localStorage.setItem(STORAGE_KEY, mode);
+  } catch {}
+}
+
 // Each swatch previews its mode's canvas — hardcoded so they render identically regardless of current theme.
 const SWATCH_LIGHT = '#f4f1eb';
 const SWATCH_DARK = '#1e1d1b';
@@ -124,7 +145,7 @@ class ThemeToggle extends HTMLElement {
   connectedCallback () {
     if (this.shadowRoot) return;
     const shadow = this.attachShadow({ mode: 'open' });
-    const current = localStorage.getItem(STORAGE_KEY) || 'system';
+    const current = readTheme();
 
     shadow.innerHTML = `<style>${TOGGLE_STYLES}</style>` +
       MODES.map(({ icon, label, mode }) =>
@@ -138,14 +159,14 @@ class ThemeToggle extends HTMLElement {
     shadow.addEventListener('click', (e) => {
       const btn = /** @type {HTMLElement | null} */ (e.target)?.closest('button');
       if (!btn?.dataset.theme) return;
-      localStorage.setItem(STORAGE_KEY, btn.dataset.theme);
+      writeTheme(btn.dataset.theme);
       applyTheme(btn.dataset.theme);
     });
   }
 }
 
 // Apply saved theme on module load (reduces FOWT when JS loads quickly)
-applyTheme(localStorage.getItem(STORAGE_KEY) || 'system');
+applyTheme(readTheme());
 
 // Cross-tab sync via storage event
 globalThis.addEventListener('storage', (e) => {

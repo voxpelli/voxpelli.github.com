@@ -78,7 +78,7 @@ export default function rootLayout ({ children, page, scripts = [], styles = [],
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/png" href="/launcher-icon.png" />
 
-    ${rawHtml("<script>(function(){var s=localStorage.getItem('theme')||'system';if(s!=='system')document.documentElement.dataset.theme=s})()</script>")}
+    ${rawHtml("<script>(function(){try{var s=localStorage.getItem('theme')||'system';if(s!=='system')document.documentElement.dataset.theme=s}catch(e){}})()</script>")}
 
     <link rel="preconnect" href="https://fonts.bunny.net" />
     <link rel="preload" as="font" href="https://fonts.bunny.net/newsreader/files/newsreader-latin-400-normal.woff2" type="font/woff2" crossorigin="anonymous" />
