@@ -15,6 +15,7 @@ import globalVars from '../src/global.vars.js';
 import { escapeXml } from '../src/lib/escape.js';
 import { safePostUrl } from '../src/lib/render-post.js';
 import { safeHref } from '../src/lib/safe-url.js';
+import { tagDirName } from '../src/lib/tag-path.js';
 import { redirects } from '../src/redirects.template.js';
 import tagsTemplate from '../src/tags.template.js';
 import topicsTemplate from '../src/til/topics.template.js';
@@ -184,6 +185,35 @@ test('every /images/ and /media/ URL in built pages resolves to a built file', a
   assert.deepEqual(missing, [], `referenced assets missing from public/:\n${missing.join('\n')}`);
 });
 
+test('every root-relative link in built pages resolves the way a static server would', async () => {
+  /** @type {string[]} */
+  const dead = [];
+  let checked = 0;
+
+  for await (const page of glob('public/**/*.html')) {
+    // legacy/ demo pages are byte-exact Jekyll-era copies, not ours to vouch for.
+    if (page.startsWith('public/demo/')) continue;
+    const html = await readFile(page, 'utf8');
+    for (const [, href = ''] of html.matchAll(/(?:href|src)="(\/(?!\/)[^"#?]*)/g)) {
+      checked += 1;
+      const path = decodeURIComponent(href);
+      const candidates = path.endsWith('/') ? [`public${path}index.html`] : [`public${path}`, `public${path}/index.html`];
+      let found = false;
+      for (const candidate of candidates) {
+        try {
+          await access(candidate);
+          found = true;
+          break;
+        } catch {}
+      }
+      if (!found) dead.push(`${href} (from ${page})`);
+    }
+  }
+
+  assert.ok(checked > 1000, `expected thousands of internal links, saw ${checked} — the pattern has rotted`);
+  assert.deepEqual([...new Set(dead)], [], `internal links a static server would 404:\n${[...new Set(dead)].join('\n')}`);
+});
+
 test('every /tags/ link in built pages resolves to a built tag page', async () => {
   // The tag index is deliberately built from uncategorized blog posts only
   // (global.data.js allTags — social/link posts have different tag
@@ -197,10 +227,13 @@ test('every /tags/ link in built pages resolves to a built tag page', async () =
 
   for await (const page of glob('public/**/*.html')) {
     const html = await readFile(page, 'utf8');
-    for (const [, tag] of html.matchAll(/href="\/tags\/([^"/]+)\/"/g)) {
+    for (const [, tag = ''] of html.matchAll(/href="\/tags\/([^"/]+)\/"/g)) {
       checked += 1;
       try {
-        await access(`public/tags/${tag}/index.html`);
+        // Static servers decode the request path before the disk lookup, so
+        // check the DECODED name. Checking the raw href once blessed a
+        // directory literally named `samh%C3%A4lle` that no server can reach.
+        await access(`public/tags/${decodeURIComponent(tag)}/index.html`);
       } catch {
         dead.push(`/tags/${tag}/ (linked from ${page})`);
       }
@@ -428,7 +461,8 @@ test('sitemap includes every generated tag and topic page', async () => {
   let count = 0;
   for (const pattern of ['public/tags/**/index.html', 'public/til/topics/**/index.html']) {
     for await (const filename of glob(pattern)) {
-      const urlPath = filename.replace(/^public/, '').replace(/index\.html$/, '');
+      // On disk the path is decoded (`tags/samhälle/`); in the sitemap it is a URL.
+      const urlPath = encodeURI(filename.replace(/^public/, '').replace(/index\.html$/, ''));
       assert.ok(xml.includes(`<loc>${escapeXml(globalVars.siteUrl + urlPath)}</loc>`), `missing ${urlPath} in sitemap`);
       count += 1;
     }
@@ -722,7 +756,7 @@ test('XSS: tags page escapes tag names once in the body and title', () => {
       tagCounts: [{ tag, count: 1 }],
     },
   });
-  const page = pages.find(({ outputName }) => outputName === `tags/${encodeURIComponent(tag)}/index.html`);
+  const page = pages.find(({ outputName }) => outputName === `tags/${tagDirName(tag)}/index.html`);
   assert.ok(page);
   assert.match(page.content, /<title>Tag: r&amp;d &lt;script&gt;alert\(1\)&lt;\/script&gt; – VoxPelli<\/title>/);
   assert.match(page.content, /class="content-title">Tag: r&amp;d &lt;script&gt;alert\(1\)&lt;\/script&gt;</);
@@ -794,15 +828,15 @@ test('XSS: safePostUrl allowlists safe schemes for href interpolation', async ()
 
 test('XSS: post-metadata component wraps all href interpolations through safePostUrl', async () => {
   // Source-level regression: every href=${...} interpolation in post-metadata.js
-  // must go through safePostUrl() (except the encoded-path PostTags case, which
-  // is safe-by-construction — encodeURIComponent on a slug string).
+  // must go through safePostUrl() (except the PostTags case: tagHref() builds a
+  // fixed `/tags/<encodeURIComponent(name)>/` path, safe by construction).
   const src = await readFile('src/lib/components/post-metadata.js', 'utf8');
   assert.match(src, /from '\.\.\/safe-url\.js'/, 'post-metadata.js must import from safe-url.js');
   assert.match(src, /safePostUrl/, 'post-metadata.js must use safePostUrl');
 
-  // Strip the one permitted safe-by-construction path (PostTags encodeURIComponent slug)
+  // Strip the one permitted safe-by-construction path (PostTags via tagHref)
   // from the source before scanning for bare href interpolations.
-  const scanSrc = src.replaceAll(/href=\$\{`\/tags\/\$\{encodeURIComponent\([^`]+`\}/g, 'href=SAFE_SLUG');
+  const scanSrc = src.replaceAll(/href=\$\{tagHref\([^}]+\)\}/g, 'href=SAFE_SLUG');
 
   // Find every `href=${...}` interpolation and ensure the argument begins with `safePostUrl(`.
   const hrefPattern = /href=\$\{([^}]+)\}/g;

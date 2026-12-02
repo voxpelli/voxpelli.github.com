@@ -1,6 +1,7 @@
 import { html } from 'async-htm-to-string';
 
 import { safePostUrl } from '../safe-url.js';
+import { tagHref } from '../tag-path.js';
 import {
   capitalize,
   extractDomain,
@@ -141,7 +142,7 @@ export function PostTags ({ category, headingLang, swedish, tags }) {
         <ul>
           ${tags.map(tag => html`<li class="p-category">${category
             ? String(tag)
-            : html`<a href=${`/tags/${encodeURIComponent(String(tag).toLowerCase())}/`}>${String(tag)}</a>`
+            : html`<a href=${tagHref(String(tag))}>${String(tag)}</a>`
           }</li>`)}
         </ul>
       </div>

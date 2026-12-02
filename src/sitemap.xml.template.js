@@ -1,5 +1,6 @@
 import { escapeXml } from './lib/escape.js';
 import { getSiteVars } from './lib/get-site-vars.js';
+import { tagHref } from './lib/tag-path.js';
 import { groupTopics } from './lib/topics.js';
 import { redirects } from './redirects.template.js';
 
@@ -40,7 +41,7 @@ export default function sitemapTemplate ({ data, vars }) {
   const pagePaths = new Set([
     ...sourcePagePaths,
     'tags',
-    ...tagCounts.map(({ tag }) => `tags/${encodeURIComponent(tag)}`),
+    ...tagCounts.map(({ tag }) => tagHref(tag).slice(1, -1)),
     ...[...groupTopics(tilPosts).keys()].map(slug => `til/topics/${slug}`),
   ]);
   const urls = [...pagePaths]

@@ -17,6 +17,8 @@ const ALLOWED_CALLEES = new Set([
   // Slug/path producers — emit URL-safe substrings inside template literals
   // building same-origin paths like /tags/<slug>/ or /til/topics/<slug>/
   'encodeURIComponent', 'slugifyTopic',
+  // Whole same-origin paths built from an encoded slug (src/lib/tag-path.js)
+  'tagHref',
 ]);
 
 const ALLOWED_IDENTIFIERS = new Set([

@@ -1,6 +1,7 @@
 import { escapeXml } from './lib/escape.js';
 import { getSiteVars } from './lib/get-site-vars.js';
 import { renderPost } from './lib/render-post.js';
+import { tagDirName, tagHref } from './lib/tag-path.js';
 import rootLayout from './root.layout.js';
 
 /** @import { PostVars } from './lib/render-post.js' */
@@ -31,7 +32,7 @@ export default function tagsTemplate ({ data, vars }) {
   // Tag index page
   const tagLinks = tagCounts
     .map(({ count, tag }) =>
-      `<a href="/tags/${encodeURIComponent(tag)}/">${escapeXml(tag)} <span>(${count})</span></a>`
+      `<a href="${escapeXml(tagHref(tag))}">${escapeXml(tag)} <span>(${count})</span></a>`
     )
     .join('\n          ');
 
@@ -71,7 +72,7 @@ export default function tagsTemplate ({ data, vars }) {
     const safeTag = escapeXml(tag);
 
     output.push({
-      outputName: `tags/${encodeURIComponent(tag)}/index.html`,
+      outputName: `tags/${tagDirName(tag)}/index.html`,
       content: rootLayout({
         children: `<div class="content-header">
       <p class="content-title">Tag: ${safeTag}</p>
@@ -82,7 +83,7 @@ export default function tagsTemplate ({ data, vars }) {
         vars: {
           ...siteVars,
           title: `Tag: ${tag}`,
-          pageUrl: `/tags/${encodeURIComponent(tag)}/`,
+          pageUrl: tagHref(tag),
         },
         styles,
         scripts,
