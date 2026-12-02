@@ -32,7 +32,7 @@
     "@types/estree": "^1.0.11",
     "@types/node": "^24.19.4",
     "@voxpelli/eslint-config": "^25.1.0",
-    "@voxpelli/tsconfig": "^16",
+    "@voxpelli/tsconfig": "^17.0.0",
     "axe-core": "^4.14.1",
     "eslint": "^9",
     "husky": "^9",
