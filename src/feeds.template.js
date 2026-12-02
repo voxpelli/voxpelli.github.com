@@ -27,7 +27,7 @@ export const dataDeps = [
  * @returns {AsyncIterable<TemplateOutputOverride>}
  */
 export default async function * feedsTemplate ({ data, vars }) {
-  const { authorEmail, authorName, blogName, feedUidBase, pushHub, siteUrl } = getSiteVars(vars);
+  const { authorEmail, authorName, feedTitle, feedUidBase, pushHub, siteUrl } = getSiteVars(vars);
 
   /**
    * @param {string} key
@@ -79,7 +79,7 @@ export default async function * feedsTemplate ({ data, vars }) {
     return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
 
- <title>${escapeXml(blogName)}${subtitle ? ` \u2013 ${escapeXml(subtitle)}` : ''}</title>
+ <title>${escapeXml(feedTitle)}${subtitle ? ` \u2013 ${escapeXml(subtitle)}` : ''}</title>
  <link href="${escapeXml(siteUrl + selfUrl)}" rel="self" type="application/atom+xml" />
  ${pushHub ? `<link href="${escapeXml(pushHub)}" rel="hub" />` : ''}
  ${htmlUrl ? `<link href="${escapeXml(siteUrl + htmlUrl)}" type="text/html" />` : ''}

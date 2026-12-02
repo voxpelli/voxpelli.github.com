@@ -261,6 +261,13 @@ test('feed-level <updated> is the newest entry, not the build time', async () =>
   }
 });
 
+test('feed titles keep the Jekyll-era name subscribers already see', async () => {
+  for (const feed of BUILT_FEEDS) {
+    const xml = await readFile(`public/${feed}`, 'utf8');
+    assert.match(xml, /^ <title>Pelle Wessman(?: – [^<]+)?<\/title>$/m, `${feed} feed <title>`);
+  }
+});
+
 test('feed content drops the in-page heading tabindex', async () => {
   for (const feed of BUILT_FEEDS) {
     const xml = await readFile(`public/${feed}`, 'utf8');

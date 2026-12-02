@@ -19,13 +19,14 @@ export function getSiteVars (vars) {
   assertKeyWithType(vars, 'siteUrl', 'string');
   assertKeyWithType(vars, 'feedUidBase', 'string');
   assertKeyWithType(vars, 'blogName', 'string');
+  assertKeyWithType(vars, 'feedTitle', 'string');
   assertKeyWithType(vars, 'authorName', 'string');
   assertKeyWithType(vars, 'authorEmail', 'string');
   assertKeyWithType(vars, 'themeColor', 'string');
   assertKeyWithType(vars, 'webmentionEndpoint', 'string');
   assertOptionalKeyWithType(vars, 'pushHub', 'string');
 
-  const { authorEmail, authorName, blogName, feedUidBase, pushHub = '', siteUrl, themeColor, webmentionEndpoint } = vars;
+  const { authorEmail, authorName, blogName, feedTitle, feedUidBase, pushHub = '', siteUrl, themeColor, webmentionEndpoint } = vars;
 
-  return { authorEmail, authorName, blogName, feedUidBase, pushHub, siteUrl, themeColor, webmentionEndpoint };
+  return { authorEmail, authorName, blogName, feedTitle, feedUidBase, pushHub, siteUrl, themeColor, webmentionEndpoint };
 }

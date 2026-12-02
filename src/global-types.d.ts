@@ -1,5 +1,7 @@
 export interface SiteVars {
   blogName: string;
+  /** Atom feed `<title>` base — the name subscribers' readers already show. */
+  feedTitle: string;
   siteUrl: string;
   /**
    * Base for Atom entry `<id>`s — Jekyll's `uid_base`, preserved verbatim.
