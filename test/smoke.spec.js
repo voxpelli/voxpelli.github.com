@@ -14,6 +14,7 @@ import {
 import globalVars from '../src/global.vars.js';
 import { escapeXml } from '../src/lib/escape.js';
 import { safePostUrl } from '../src/lib/render-post.js';
+import { renderRssEntry } from '../src/lib/render-rss-entry.js';
 import { safeHref } from '../src/lib/safe-url.js';
 import { tagDirName } from '../src/lib/tag-path.js';
 import { redirects } from '../src/redirects.template.js';
@@ -491,6 +492,51 @@ test('old jekyll-paginate archive pages redirect to the single archive', async (
 test('robots.txt points crawlers at the sitemap', async () => {
   const robots = await readFile('public/robots.txt', 'utf8');
   assert.match(robots, /^Sitemap: https:\/\/voxpelli\.com\/sitemap\.xml$/m);
+});
+
+test('every redirect stub exists and points at a page that exists', async () => {
+  // Only `ny blogg` used to be checked — deleting another stub, or pointing
+  // one at a missing page, passed.
+  for (const { from, to } of redirects) {
+    const stub = await readFile(`public/${from}/index.html`, 'utf8');
+    assert.ok(stub.includes(`url=${escapeXml(to)}`), `${from} does not redirect to ${to}`);
+    await assert.doesNotReject(access(`public${decodeURIComponent(to)}index.html`), `redirect target ${to} (from ${from}) is missing`);
+  }
+});
+
+test('drafts never reach the production build, sitemap or feeds', async () => {
+  const sitemap = await readFile('public/sitemap.xml', 'utf8');
+  const feeds = await Promise.all(['all.xml', 'stream.xml', 'til/feed.atom', 'releases/feed.atom'].map(f => readFile(`public/${f}`, 'utf8')));
+  let drafts = 0;
+  for await (const draft of glob('src/**/page.draft.*')) {
+    drafts += 1;
+    const dir = draft.replace(/^src\//, '').replace(/\/page\.draft\.[a-z]+$/, '');
+    await assert.rejects(access(`public/${dir}/index.html`), `draft ${draft} was built`);
+    assert.ok(!sitemap.includes(`/${dir}/<`), `draft ${dir} is in the sitemap`);
+    for (const feed of feeds) assert.ok(!feed.includes(`/${dir}/"`), `draft ${dir} is in a feed`);
+  }
+  assert.ok(drafts > 0, 'expected draft pages in src/ — otherwise this test checks nothing');
+});
+
+test('feed entries escape titles and content exactly once', () => {
+  const entry = renderRssEntry({
+    post: { title: 'r&d <script>', date: '2020-01-01T00:00:00Z', pageUrl: '/x/' },
+    content: '<p>a & b</p><script>alert(1)</script>',
+    siteUrl: 'https://voxpelli.com',
+    uidBase: 'http://voxpelli.com',
+  });
+  assert.match(entry, /<title>r&amp;d &lt;script&gt;<\/title>/);
+  assert.match(entry, /<content type="html">&lt;p&gt;a &amp; b&lt;\/p&gt;&lt;script&gt;/);
+  assert.doesNotMatch(entry, /<script>/);
+});
+
+test('built feed content carries no raw markup', async () => {
+  for (const feed of ['all.xml', 'english.xml', 'stream.xml', 'links/all.xml']) {
+    const xml = await readFile(`public/${feed}`, 'utf8');
+    for (const [, body = ''] of xml.matchAll(/<content type="html">([\s\S]*?)<\/content>/g)) {
+      assert.ok(!body.includes('<'), `${feed}: unescaped < inside <content>`);
+    }
+  }
 });
 
 test('sitemap has URLs', async () => {
