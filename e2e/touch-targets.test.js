@@ -30,13 +30,13 @@ test.describe('touch target compliance (44px minimum)', () => {
   });
 
   test('theme toggle buttons meet 44x44px minimum', async ({ page }) => {
+    // At this width the toggle lives in the drawer: open it, then measure. A
+    // `count === 0 → skip` here once made this test skip in every CI run.
+    await page.locator('.hamburger-btn').click();
     const toggleButtons = page.locator('theme-toggle').getByRole('button');
+    await expect(toggleButtons.first()).toBeVisible();
     const count = await toggleButtons.count();
-
-    if (count === 0) {
-      test.skip();
-      return;
-    }
+    expect(count).toBe(3);
 
     for (let i = 0; i < count; i++) {
       const button = toggleButtons.nth(i);
@@ -51,13 +51,11 @@ test.describe('touch target compliance (44px minimum)', () => {
   });
 
   test('subscribe button meets 44x44px minimum', async ({ page }) => {
+    await page.locator('.hamburger-btn').click();
     const subscribeButton = page.locator('[data-subtome]');
+    await expect(subscribeButton.first()).toBeVisible();
     const count = await subscribeButton.count();
-
-    if (count === 0) {
-      test.skip();
-      return;
-    }
+    expect(count).toBeGreaterThan(0);
 
     const box = await subscribeButton.boundingBox();
 
