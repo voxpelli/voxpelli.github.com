@@ -3,10 +3,13 @@ import { test } from 'node:test';
 
 import { html, renderToStringSync } from 'async-htm-to-string';
 
+import globalVars from '../src/global.vars.js';
 import { extractExcerpt } from '../src/lib/excerpt.js';
 import { filterAndSortPosts } from '../src/lib/posts.js';
 import { PostFooter } from '../src/lib/render-post-footer.js';
 import { safePostUrl } from '../src/lib/safe-url.js';
+import { tagDirName } from '../src/lib/tag-path.js';
+import tagsTemplate from '../src/tags.template.js';
 
 // Edge cases no current post triggers. Each one used to fail silently.
 
@@ -63,3 +66,14 @@ test('rendered dates do not depend on the build machine timezone', () => {
   }
 });
 /* eslint-enable n/no-process-env */
+
+test('two tags that share a tag-page directory fail the build instead of overwriting', () => {
+  assert.throws(() => tagsTemplate({
+    vars: globalVars,
+    data: { globalAssets: {}, allTags: { 'a/b': [], 'a-b': [] }, tagCounts: [{ count: 1, tag: 'a/b' }, { count: 1, tag: 'a-b' }] },
+  }), /both map to \/tags\/a-b\//);
+});
+
+test('composed and decomposed spellings of a tag share one page', () => {
+  assert.equal(tagDirName('samha\u0308lle'), tagDirName('samh\u00E4lle'));
+});

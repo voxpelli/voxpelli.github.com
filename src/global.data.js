@@ -157,7 +157,10 @@ export default async function globalData ({ pages }) {
     const postTags = /** @type {string[]|undefined} */ (post.tags);
     if (!postTags) continue;
     for (const tag of postTags) {
-      const normalizedTag = String(tag).toLowerCase();
+      // NFC so a tag typed with combining marks and one typed precomposed are
+      // the same tag; empty tags would write over the /tags/ index page.
+      const normalizedTag = String(tag).normalize('NFC').toLowerCase().trim();
+      if (!normalizedTag) continue;
       if (!allTags[normalizedTag]) allTags[normalizedTag] = [];
       allTags[normalizedTag].push(post);
     }

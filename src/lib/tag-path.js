@@ -16,7 +16,7 @@
  */
 export function tagDirName (tag) {
   // eslint-disable-next-line no-control-regex
-  const name = String(tag).toLowerCase().replaceAll(/[/\\?#%\u0000-\u001F\u007F]/g, '-');
+  const name = String(tag).normalize('NFC').toLowerCase().replaceAll(/[/\\?#%\u0000-\u001F\u007F]/g, '-');
   return /^\.+$/.test(name) ? name.replaceAll('.', '-') : name;
 }
 

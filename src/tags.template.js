@@ -56,7 +56,15 @@ export default function tagsTemplate ({ data, vars }) {
   });
 
   // Individual tag pages
+  /** @type {Map<string, string>} */
+  const dirOwners = new Map();
   for (const { tag } of tagCounts) {
+    // tagDirName() folds separators etc. to '-', so `a/b` and `a-b` share a
+    // directory: fail loudly rather than let one page overwrite the other.
+    const dir = tagDirName(tag);
+    const owner = dirOwners.get(dir);
+    if (owner !== undefined) throw new Error(`Tags ${JSON.stringify(owner)} and ${JSON.stringify(tag)} both map to /tags/${dir}/`);
+    dirOwners.set(dir, tag);
     const posts = allTags[tag] || [];
     const postHtml = posts
       .map(post => renderPost({
