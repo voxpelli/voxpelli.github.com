@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { html, renderToStringSync } from 'async-htm-to-string';
 
+import { extractExcerpt } from '../src/lib/excerpt.js';
 import { filterAndSortPosts } from '../src/lib/posts.js';
 import { PostFooter } from '../src/lib/render-post-footer.js';
 import { safePostUrl } from '../src/lib/safe-url.js';
@@ -14,6 +15,20 @@ import { safePostUrl } from '../src/lib/safe-url.js';
  * @returns {Array<{ pageInfo: { path: string }, vars: Record<string, unknown> }>}
  */
 const article = vars => [{ pageInfo: { path: 'x' }, vars: { layout: 'article', ...vars } }];
+
+test('excerpts never cut inside a blockquote or list', () => {
+  const html = '<blockquote><p>one</p><p>two</p><p>three</p></blockquote><p>after the quote, long enough to count</p><p>and more text after that one too</p><p>a tail paragraph that is clearly long enough</p>';
+  const { html: excerpt, truncated } = extractExcerpt(html);
+  assert.ok(truncated);
+  assert.equal((excerpt.match(/<blockquote>/g) ?? []).length, (excerpt.match(/<\/blockquote>/g) ?? []).length, 'every blockquote opened in the excerpt is closed');
+});
+
+test('excerpts drop heading anchors so listings cannot repeat an id', () => {
+  const { html } = extractExcerpt('<h2 id="tl%3Bdr" tabindex="-1">tl;dr</h2><p>a</p><p>b</p><p>more than twenty characters left here</p>');
+  assert.equal(html.includes('id="'), false);
+  assert.equal(html.includes('tabindex'), false);
+  assert.match(html, /<h2>tl;dr<\/h2>/);
+});
 
 test('an invalid post date fails the build instead of becoming "now"', () => {
   assert.throws(() => filterAndSortPosts(article({ date: '2015-13-01' })), /Invalid date "2015-13-01" in x/);

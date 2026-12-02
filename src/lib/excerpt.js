@@ -15,20 +15,45 @@
  */
 export function extractExcerpt (html, paragraphLimit = 2) {
   let count = 0;
-  let pos = 0;
+  let depth = 0;
+  let pos = -1;
 
-  while (count < paragraphLimit) {
-    const idx = html.indexOf('</p>', pos);
-    if (idx === -1) return { html, truncated: false };
-    pos = idx + 4;
-    count++;
+  // Count only TOP-LEVEL paragraphs. Cutting after a </p> nested in a
+  // blockquote or list left that container open, so the card's fade <div> and
+  // closing tags landed inside it — invalid nesting the browser had to guess at.
+  for (const match of html.matchAll(CONTAINER_OR_P)) {
+    const [, closing, tag] = match;
+    if (tag === 'p') {
+      if (closing && depth === 0 && ++count === paragraphLimit) {
+        pos = (match.index ?? 0) + match[0].length;
+        break;
+      }
+    } else {
+      depth = Math.max(0, depth + (closing ? -1 : 1));
+    }
   }
 
-  const excerpt = html.slice(0, pos);
+  if (pos === -1) return { html: stripHeadingAnchors(html), truncated: false };
 
   // If we're near the end of the full content, show it all
   const remaining = html.slice(pos).trim();
-  if (!remaining || remaining.length < 20) return { html, truncated: false };
+  if (!remaining || remaining.length < 20) return { html: stripHeadingAnchors(html), truncated: false };
 
-  return { html: excerpt, truncated: true };
+  return { html: stripHeadingAnchors(html.slice(0, pos)), truncated: true };
+}
+
+const CONTAINER_OR_P = /<(\/?)(p|blockquote|ul|ol|dl|div|figure|table|details|section|aside)(?=[\s>])[^>]*>/gi;
+
+/**
+ * Excerpts are shown many per page; the markdown-it-anchor ids they carry
+ * (and their in-page `tabindex="-1"`) collide when two posts share a heading,
+ * e.g. two "tl;dr" sections on one listing. Anchors belong to the post page.
+ *
+ * @param {string} html
+ * @returns {string}
+ */
+function stripHeadingAnchors (html) {
+  return html.replaceAll(/<(h[1-6])\b([^>]*)>/gi, (_, tag, attrs) =>
+    `<${tag}${String(attrs).replaceAll(/\s(?:id="[^"]*"|tabindex="-1")/g, '')}>`
+  );
 }
