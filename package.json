@@ -23,7 +23,8 @@
     "prepare": "husky",
     "test": "run-s check build test:build",
     "test:build": "node --test 'test/**/*.spec.js'",
-    "test:e2e": "playwright test --project=chromium"
+    "test:e2e": "playwright test --project=chromium",
+    "test:mutations": "node tools/run-mutations.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
