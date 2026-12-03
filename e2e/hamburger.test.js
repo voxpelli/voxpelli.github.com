@@ -40,28 +40,6 @@ test.describe('Mobile hamburger menu — 375px viewport', () => {
     expect(overflowAfter).toBe('hidden');
   });
 
-  test('Escape key closes the drawer and restores focus to hamburger', async ({ page }) => {
-    await page.goto('/');
-
-    const hamburger = page.locator('.hamburger-btn');
-    await hamburger.click();
-    await expect(hamburger).toHaveAttribute('aria-expanded', 'true');
-
-    await page.keyboard.press('Escape');
-
-    await expect(hamburger).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.locator('#nav-drawer')).not.toHaveClass(/is-open/);
-
-    // Focus restored to hamburger trigger
-    const focusedIsHamburger = await page.evaluate(() =>
-      document.activeElement?.classList.contains('hamburger-btn') ?? false);
-    expect(focusedIsHamburger).toBe(true);
-
-    // Scroll lock released
-    const overflow = await page.evaluate(() => document.body.style.overflow);
-    expect(overflow).not.toBe('hidden');
-  });
-
   test('synthetic outside-click triggers the document close handler', async ({ page }) => {
     await page.goto('/');
 

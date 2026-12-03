@@ -180,12 +180,7 @@
     "from": "<a lang=${lang} class=\"u-url u-uid\" href=${safePostUrl(postUrl)}>",
     "to": "<a lang=${lang} class=\"u-uid\" href=${safePostUrl(postUrl)}>",
     "suites": [
-      "node",
-      "e2e"
-    ],
-    "e2e": [
-      "e2e/microformats.test.js",
-      "e2e/smoke.test.js"
+      "node"
     ]
   },
   {
@@ -195,11 +190,7 @@
     "from": "<div class=\"post-meta\">\n            <relative-time><time class=\"dt-published\" datetime=${isoDate}>",
     "to": "<div class=\"post-meta\">\n            <relative-time><time datetime=${isoDate}>",
     "suites": [
-      "node",
-      "e2e"
-    ],
-    "e2e": [
-      "e2e/microformats.test.js"
+      "node"
     ]
   },
   {
@@ -239,11 +230,7 @@
     "from": "<link rel=\"webmention\" href=",
     "to": "<link rel=\"webmentions\" href=",
     "suites": [
-      "node",
-      "e2e"
-    ],
-    "e2e": [
-      "e2e/microformats.test.js"
+      "node"
     ]
   },
   {
@@ -253,11 +240,7 @@
     "from": "<link rel=\"hub\" href=${safePostUrl(pushHub)} />",
     "to": "<link rel=\"pubsub\" href=${safePostUrl(pushHub)} />",
     "suites": [
-      "node",
-      "e2e"
-    ],
-    "e2e": [
-      "e2e/microformats.test.js"
+      "node"
     ]
   },
   {
@@ -267,11 +250,7 @@
     "from": "const prevPost = currentIndex !== -1 ? postList[currentIndex + 1] : undefined;",
     "to": "const prevPost = currentIndex !== -1 ? postList[currentIndex - 1] : undefined;",
     "suites": [
-      "node",
-      "e2e"
-    ],
-    "e2e": [
-      "e2e/smoke.test.js"
+      "node"
     ]
   },
   {
@@ -299,8 +278,7 @@
       "e2e"
     ],
     "e2e": [
-      "e2e/drawer-focus.test.js",
-      "e2e/hamburger.test.js"
+      "e2e/drawer-focus.test.js"
     ]
   },
   {

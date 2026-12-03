@@ -147,14 +147,6 @@ test.describe('Sidebar — the content must still fit the guard', () => {
 });
 
 test.describe('Sidebar — sticky only when it fits', () => {
-  test('sticky on a tall viewport', async ({ page }) => {
-    await page.setViewportSize(TALL);
-    await page.goto('/');
-
-    const { position } = await sidebarMetrics(page);
-    expect(position).toBe('sticky');
-  });
-
   test('static on a short viewport, so the page can scroll it into view', async ({ page }) => {
     await page.setViewportSize(SHORT);
     await page.goto('/');

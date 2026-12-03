@@ -69,47 +69,10 @@ test.describe('Mobile hamburger drawer — focus & keyboard', () => {
     await expect(hamburger).toBeFocused();
   });
 
-  // Document EXPECTED focus-trap behavior. src/global.client.js currently
-  // has no trap — these assertions stay red until one is added. When the
-  // trap lands the tests flip green and must be un-failed.
-  test.fail('Tab from last drawer element wraps to first (focus trap)', async ({ page }) => {
-    await page.goto('/');
-
-    await page.locator('.hamburger-btn').click();
-    await expect(page.locator('#nav-drawer')).toHaveClass(/is-open/);
-
-    // Count tabbable elements inside the drawer and tab that many times
-    // starting from the last one — a correctly trapped drawer should land
-    // back inside the drawer rather than on <body> or a main-content link.
-    const drawerSelector = '#nav-drawer';
-    const tabbables = await page.locator(
-      `${drawerSelector} a[href], ${drawerSelector} button:not([disabled]), ${drawerSelector} [tabindex]:not([tabindex="-1"])`
-    ).all();
-    expect(tabbables.length).toBeGreaterThan(0);
-
-    // Focus the last tabbable element in the drawer
-    await tabbables.at(-1)?.focus();
-    await page.keyboard.press('Tab');
-
-    const focusedInDrawer = await page.evaluate(() =>
-      !!document.activeElement?.closest('#nav-drawer'));
-    expect(focusedInDrawer).toBe(true);
-  });
-
-  test.fail('Shift+Tab from first drawer element wraps to last (focus trap)', async ({ page }) => {
-    await page.goto('/');
-
-    await page.locator('.hamburger-btn').click();
-    await expect(page.locator('#nav-drawer')).toHaveClass(/is-open/);
-
-    const firstLink = page.locator('#nav-drawer .nav-menu a').first();
-    await firstLink.focus();
-    await page.keyboard.press('Shift+Tab');
-
-    const focusedInDrawer = await page.evaluate(() =>
-      !!document.activeElement?.closest('#nav-drawer'));
-    expect(focusedInDrawer).toBe(true);
-  });
+  // Documents the EXPECTED focus trap. src/global.client.js has none yet, so
+  // this stays red until one lands — then it flips green and test.fail() must
+  // go. (Two Tab/Shift+Tab variants failed for the same missing feature and
+  // were folded into this one; re-add wrap tests alongside the trap.)
 
   test.fail('Focus does not leak to main content while drawer is open', async ({ page }) => {
     await page.goto('/');

@@ -310,6 +310,22 @@ test('listing h-entries carry their microformats: u-url, dt-published, and a nam
   }
 });
 
+test('the identity h-cards: the sidebar card on every page, and the about page', async () => {
+  const about = await readFile('public/about/index.html', 'utf8');
+  const sidebar = about.match(/<aside class="sidebar h-card p-author">[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(sidebar, 'sidebar h-card');
+  assert.match(sidebar, /class="[^"]*\bp-name\b/, 'sidebar h-card p-name');
+  assert.match(sidebar, /class="[^"]*\bu-url\b/, 'sidebar h-card u-url');
+  assert.match(sidebar, /class="[^"]*\bu-photo\b/, 'sidebar h-card u-photo');
+  assert.match(sidebar, /class="[^"]*\bp-note\b/, 'sidebar h-card p-note');
+  // The about page body is an h-card too (on <html>): name, photo, rel=me.
+  const body = about.replace(sidebar, '');
+  assert.match(about, /<html[^>]*class="[^"]*\bh-card\b/);
+  assert.match(body, /class="[^"]*\bp-name\b/);
+  assert.match(body, /<img class="u-photo" src="[^"]+"/);
+  assert.ok((body.match(/<a [^>]*rel="[^"]*\bme\b/g) ?? []).length > 0, 'about page rel=me links');
+});
+
 test('homepage h-feed names its author', async () => {
   const html = await readFile('public/index.html', 'utf8');
   const main = html.split('<main')[1] ?? '';

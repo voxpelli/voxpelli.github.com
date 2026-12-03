@@ -22,6 +22,7 @@ const HOVER_FILL = 'rgb(140, 33, 33)';
 test.describe('hover affordances on a mouse device', () => {
   test('the subscribe button takes its hover state', async ({ page }) => {
     await page.goto('/');
+    test.skip(!(await page.evaluate(() => matchMedia('(hover: hover)').matches)), 'needs a hover-capable pointer (the mobile project has none)');
 
     const btn = page.locator('.btn').first();
     await btn.hover();
@@ -51,6 +52,8 @@ test.describe('hover affordances on a touch device', () => {
 
   test('tapping the subscribe button does not leave it stuck in hover', async ({ page }) => {
     await page.goto('/');
+    // At phone width the button lives in the drawer: open it first.
+    if (await page.locator('.hamburger-btn').isVisible()) await page.locator('.hamburger-btn').click();
 
     const btn = page.locator('.btn').first();
     const resting = await btn.evaluate(el => getComputedStyle(el).backgroundColor);

@@ -113,7 +113,7 @@ E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run again
 
 **`e2e/` is NOT type-checked** — `tsconfig.json` covers `src/`, `tools/`, `test/` only, so unknown `test.use()` keys and other type errors in e2e never surface. `npm run check` does not validate e2e code.
 
-**Playwright prints `✘` for `test.fail()` expected-failures but counts them as passed** — read the summary line, not the glyphs. `e2e/drawer-focus.test.js` has three (the drawer has no focus trap yet).
+**Playwright prints `✘` for `test.fail()` expected-failures but counts them as passed** — read the summary line, not the glyphs. `e2e/drawer-focus.test.js` has one (the drawer has no focus trap yet).
 
 ## Deployment (GitHub Pages — decided 2026-12-03)
 
