@@ -37,7 +37,8 @@ async function updateStaticCache () {
 }
 
 /**
- * Content-hashed bundles (`/global-SG5QK7VL.css`) are immutable per build, so
+ * Content-hashed bundles (`/global-SG5QK7VL.css`) and the fonts they reference
+ * (`/newsreader-latin-400-normal-IALEXUIR.woff2`) are immutable per build, so
  * they are safe to cache at runtime. Unhashed paths are not: `npm run dev`
  * serves `/global.css` under a never-changing cache name, and caching it would
  * pin a stale stylesheet until the worker is replaced.
@@ -46,7 +47,7 @@ async function updateStaticCache () {
  * @returns {boolean}
  */
 function isHashedAsset (url) {
-  return /-[A-Z0-9]{8}\.(?:css|js)$/.test(url.pathname);
+  return /-[A-Z0-9]{8}\.(?:css|js|woff2)$/.test(url.pathname);
 }
 
 // Install: pre-cache essential assets, then activate immediately so the

@@ -20,6 +20,9 @@
     "*.config.js"
   ],
   "ignoreDependencies": [
+    "@fontsource/jetbrains-mono",
+    "@fontsource/newsreader",
+    "@fontsource/public-sans",
     "@types/estree"
   ]
 }

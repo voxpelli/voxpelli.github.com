@@ -457,7 +457,7 @@
     "id": "M36-sw-hashed-asset",
     "description": "the service worker stops recognising hashed bundles, so offline pages go unstyled",
     "file": "sw.js",
-    "from": "return /-[A-Z0-9]{8}\\.(?:css|js)$/.test(url.pathname);",
+    "from": "return /-[A-Z0-9]{8}\\.(?:css|js|woff2)$/.test(url.pathname);",
     "to": "return false;",
     "suites": [
       "node"
@@ -467,8 +467,18 @@
     "id": "M37-sw-caches-unhashed",
     "description": "the service worker runtime-caches every asset, pinning dev's unhashed CSS",
     "file": "sw.js",
-    "from": "return /-[A-Z0-9]{8}\\.(?:css|js)$/.test(url.pathname);",
-    "to": "return /\\.(?:css|js)$/.test(url.pathname);",
+    "from": "return /-[A-Z0-9]{8}\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "to": "return /\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M38-sw-skips-fonts",
+    "description": "the service worker stops caching self-hosted fonts, so offline pages lose their typefaces",
+    "file": "sw.js",
+    "from": "return /-[A-Z0-9]{8}\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "to": "return /-[A-Z0-9]{8}\\.(?:css|js)$/.test(url.pathname);",
     "suites": [
       "node"
     ]

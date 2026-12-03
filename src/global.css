@@ -1,3 +1,20 @@
+/* === Fonts: self-hosted, OFL-licensed (@fontsource) ===
+   Bundled by DomStack's esbuild into hashed files beside this stylesheet, so
+   no third-party origin can stall the page. Each weight file carries every
+   subset with a unicode-range, so a browser downloads only what a page uses.
+   The weights match what the site has always loaded from Bunny Fonts. */
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/400-italic.css';
+@import '@fontsource/newsreader/500.css';
+@import '@fontsource/newsreader/600.css';
+@import '@fontsource/newsreader/700.css';
+@import '@fontsource/public-sans/400.css';
+@import '@fontsource/public-sans/500.css';
+@import '@fontsource/public-sans/600.css';
+
 /* === Reset === */
 *,
 *::before,

@@ -28,7 +28,7 @@ test('homepage has h-feed and DomStack assets', async () => {
   assert.doesNotMatch(html, /\[object Object\]/, 'homepage must not contain stringified objects');
 });
 
-test('the service worker runtime-caches every bundle the homepage loads, and nothing unhashed', async () => {
+test('the service worker runtime-caches every bundle and font the homepage loads, and nothing unhashed', async () => {
   // sw.js caches only content-hashed bundles at runtime: an unhashed one
   // (`npm run dev`'s /global.css) would pin a stale stylesheet. If esbuild's
   // hash format ever drifts from the worker's pattern, offline pages go
@@ -41,6 +41,13 @@ test('the service worker runtime-caches every bundle the homepage loads, and not
   assert.ok(bundles.length >= 2, `expected the CSS and JS bundles on the homepage, got ${bundles.join(', ')}`);
   for (const bundle of bundles) {
     assert.ok(isHashedAsset(new URL(bundle, globalVars.siteUrl)), `${bundle} would not be cached for offline use`);
+  }
+  const stylesheet = bundles.find(bundle => bundle.endsWith('.css')) || '';
+  const css = await readFile(`public${stylesheet}`, 'utf8');
+  const fonts = [...css.matchAll(/url\("?\.\/([^")]+\.woff2)"?\)/g)].map(m => m[1] || '');
+  assert.ok(fonts.length > 0, `expected self-hosted woff2 fonts in ${stylesheet}`);
+  for (const font of fonts) {
+    assert.ok(isHashedAsset(new URL(`/${font}`, globalVars.siteUrl)), `${font} would not be cached for offline use`);
   }
   for (const unhashed of ['/global.css', '/global.client.js', '/about/', '/avatar.jpg']) {
     assert.equal(isHashedAsset(new URL(unhashed, globalVars.siteUrl)), false, `${unhashed} must not be runtime-cached`);
