@@ -8,8 +8,6 @@ import { renderTil } from './render-til.js';
 import { safeHref, safePostUrl } from './safe-url.js';
 import { extractFullDomain, parseDateSafe } from './utils.js';
 
-export { safePostUrl } from './safe-url.js';
-
 /**
  * @typedef {object} PostVarsBase
  * @property {string} [title]

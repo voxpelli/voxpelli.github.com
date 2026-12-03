@@ -1,8 +1,12 @@
 /* eslint-disable security/detect-non-literal-fs-filename */
 
 /**
- * Smoke tests that verify the build output in public/.
- * Run after `npm run build` — the test script runs build first.
+ * Content integrity: walks the production build in public/ and checks what a
+ * reader, a feed reader or a crawler gets — links and assets resolve, feeds
+ * are well-formed and escaped once, microformats and webmentions are present,
+ * language and code blocks are right, nothing hostile or defunct leaks out.
+ *
+ * Needs a clean production build: `npm test` runs one first.
  */
 
 import assert from 'node:assert/strict';
@@ -12,14 +16,8 @@ import {
 } from 'node:fs/promises';
 
 import globalVars from '../src/global.vars.js';
-import { escapeXml } from '../src/lib/escape.js';
-import { safePostUrl } from '../src/lib/render-post.js';
 import { renderRssEntry } from '../src/lib/render-rss-entry.js';
-import { safeHref } from '../src/lib/safe-url.js';
-import { tagDirName } from '../src/lib/tag-path.js';
-import { redirects } from '../src/redirects.template.js';
-import tagsTemplate from '../src/tags.template.js';
-import topicsTemplate from '../src/til/topics.template.js';
+import { BUILT_FEEDS } from './helpers/built.js';
 
 test('homepage has h-feed and DomStack assets', async () => {
   const html = await readFile('public/index.html', 'utf8');
@@ -27,44 +25,6 @@ test('homepage has h-feed and DomStack assets', async () => {
   assert.match(html, /global-[A-Z0-9]+\.css/i);
   assert.match(html, /global\.client-[A-Z0-9]+\.js/i);
   assert.doesNotMatch(html, /\[object Object\]/, 'homepage must not contain stringified objects');
-});
-
-test('feed entry <id>s keep the legacy uid scheme — a write-once contract', async () => {
-  // Atom entry ids are permanent identifiers, not links. The live feeds have
-  // served `http://voxpelli.com` + slash-less path since the Jekyll era
-  // (site.uid_base + post.id). Regenerating them — https scheme, trailing
-  // slash, anything — re-floods every subscriber with duplicates,
-  // irreversibly. This pins the derivation for every feed.
-  for (const feedPath of ['public/all.xml', 'public/english.xml', 'public/links/all.xml', 'public/til/feed.atom', 'public/releases/feed.atom', 'public/stream.xml']) {
-    const xml = await readFile(feedPath, 'utf8');
-    const entryIdPattern = /<entry>[\s\S]*?<id>([^<]*)<\/id>/g;
-    const ids = [...xml.matchAll(entryIdPattern)].map(m => m[1] || '');
-    // releases/feed.atom is legitimately empty while every release is a draft.
-    if (!feedPath.includes('releases')) assert.ok(ids.length > 0, `${feedPath} has no entries — nothing was checked`);
-    for (const id of ids) {
-      assert.match(id, /^http:\/\/voxpelli\.com\//, `${feedPath}: entry id "${id}" must use the legacy uid base (http://, not the canonical https:// link)`);
-      assert.doesNotMatch(id, /\/$/, `${feedPath}: entry id "${id}" must not carry a trailing slash (Jekyll post.id never did)`);
-    }
-  }
-});
-
-test('feed-level <id>s are unique across all feeds', async () => {
-  // Regression: deriving the feed id from htmlUrl collided all.xml,
-  // english.xml and stream.xml on `https://voxpelli.com/` — readers that
-  // key or dedupe subscriptions by feed id conflate them (RFC 4287 requires
-  // universally unique ids). all.xml keeps its historical `/` id; every
-  // other feed must identify as itself.
-  /** @type {Map<string, string>} */
-  const seen = new Map();
-  for (const feedPath of ['public/all.xml', 'public/english.xml', 'public/links/all.xml', 'public/til/feed.atom', 'public/releases/feed.atom', 'public/stream.xml']) {
-    const xml = await readFile(feedPath, 'utf8');
-    const feedIdMatch = xml.match(/<feed[^>]*>[\s\S]*?<id>([^<]*)<\/id>/);
-    const feedId = feedIdMatch && feedIdMatch[1] ? feedIdMatch[1] : '';
-    assert.ok(feedId, `${feedPath} must have a feed-level <id>`);
-    const holder = seen.get(feedId);
-    assert.equal(holder, undefined, `${feedPath} shares feed <id> "${feedId}" with ${holder}`);
-    seen.set(feedId, feedPath);
-  }
 });
 
 test('every /images/ and /media/ URL in built pages resolves to a built file', async () => {
@@ -135,10 +95,6 @@ test('every root-relative link in built pages resolves the way a static server w
   assert.deepEqual([...new Set(dead)], [], `internal links a static server would 404:\n${[...new Set(dead)].join('\n')}`);
 });
 
-const BUILT_FEEDS = [
-  'all.xml', 'english.xml', 'stream.xml', 'links/all.xml', 'til/feed.atom', 'releases/feed.atom',
-];
-
 test('every feed is well-formed: ids, titles, rendered content, both timestamps', async () => {
   // One table instead of seven single-feed checks. releases/feed.atom is
   // legitimately empty while every release is a draft.
@@ -160,43 +116,6 @@ test('every feed is well-formed: ids, titles, rendered content, both timestamps'
       assert.match(entry, /<published>[^<]+<\/published>/, `${feed}: ${id} lacks <published>`);
       assert.match(entry, /<updated>[^<]+<\/updated>/, `${feed}: ${id} lacks <updated>`);
     }
-  }
-});
-
-test('feed timestamps keep the Jekyll string shape — whole seconds, +00:00', async () => {
-  // Readers that key on <updated> treat a changed string as an edited entry.
-  // Jekyll served `2019-10-07T15:42:27+00:00`; `.043Z` would resurface it.
-  const shape = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+00:00$/;
-  for (const feed of BUILT_FEEDS) {
-    const xml = await readFile(`public/${feed}`, 'utf8');
-    const stamps = [...xml.matchAll(/<(?:updated|published)>([^<]*)</g)].map(m => m[1] ?? '');
-    assert.ok(stamps.length > 0, `${feed} has no timestamps`);
-    for (const stamp of stamps) assert.match(stamp, shape, `${feed}: "${stamp}"`);
-  }
-  const all = await readFile('public/all.xml', 'utf8');
-  assert.match(all, /<updated>2019-10-07T15:42:27\+00:00<\/updated>\s*<id>http:\/\/voxpelli\.com\/2019\/10\/use-type-script-3-7-to-generate<\/id>/);
-});
-
-test('feed-level <updated> is the newest entry, not the build time', async () => {
-  for (const feed of BUILT_FEEDS) {
-    const xml = await readFile(`public/${feed}`, 'utf8');
-    const [head = '', ...entries] = xml.split('<entry>');
-    const feedUpdated = head.match(/<updated>([^<]*)</)?.[1];
-    const entryUpdated = entries.map(e => e.match(/<updated>([^<]*)</)?.[1] ?? '').toSorted();
-    if (entryUpdated.length === 0) {
-      // Empty feeds fall back to the newest stream entry — never the build time.
-      const stream = await readFile('public/stream.xml', 'utf8');
-      assert.equal(feedUpdated, stream.match(/<updated>([^<]*)</)?.[1], `${feed} (empty) feed-level <updated>`);
-      continue;
-    }
-    assert.equal(feedUpdated, entryUpdated.at(-1), `${feed} feed-level <updated>`);
-  }
-});
-
-test('feed titles keep the Jekyll-era name subscribers already see', async () => {
-  for (const feed of BUILT_FEEDS) {
-    const xml = await readFile(`public/${feed}`, 'utf8');
-    assert.match(xml, /^ <title>Pelle Wessman(?: – [^<]+)?<\/title>$/m, `${feed} feed <title>`);
   }
 });
 
@@ -360,7 +279,7 @@ test('code blocks are keyboard-focusable (a11y)', async () => {
   // region that can't be focused is unreachable by keyboard (WCAG 2.1.1). The
   // tabindex is injected by wrapFence() in src/markdown-it.settings.js.
   //
-  // This guard lives in smoke, not e2e, on purpose: `npm run e2e` is NOT part of
+  // This guard lives in node:test, not e2e, on purpose: `npm run e2e` is NOT part of
   // `npm test`, so the axe check never runs on pre-push. axe is also
   // content-dependent here — `scrollable-region-focusable` only fires when a
   // block actually overflows, so a shorter code sample could hide a regression.
@@ -371,72 +290,6 @@ test('code blocks are keyboard-focusable (a11y)', async () => {
   for (const pre of pres) {
     assert.match(pre, /tabindex="0"/, `every <pre> must be keyboard-focusable, got: ${pre}`);
   }
-});
-
-test('link pill uses the AA-safe cloudberry text token (a11y)', async () => {
-  // Guards the WCAG AA fix: reverting .post-type-badge--link to the raw
-  // --color-cloudberry accent drops it to ~2.6:1. test/token-contrast.spec.js
-  // proves the token's VALUE is AA-safe; this proves the badge still USES it.
-  const css = await readFile('src/global.css', 'utf8');
-  const rule = css.match(/\.post-type-badge--link\s*\{[^}]*\}/);
-
-  assert.ok(rule, 'expected a .post-type-badge--link rule');
-  assert.match(
-    rule[0],
-    /color:\s*var\(--color-cloudberry-text\)/,
-    '.post-type-badge--link must use --color-cloudberry-text (the raw accent fails WCAG AA as small text)'
-  );
-});
-
-// Files Jekyll served from the repo root that are still live today. They are
-// copied verbatim from legacy/ (`--copy legacy`); the Search Console token in
-// particular must be the exact file, not a redirect.
-const LEGACY_FILES = [
-  'google545af3e578b0dfae.html',
-  'css/style.css',
-  'css/img/loader.gif',
-  'js/indieconfig.js',
-  'js/webaction.js',
-  'demo/indie-config/index.html',
-  'demo/responsivemenu/index.html',
-  'images/launcher-icon.png',
-  'launcher-icon.png',
-];
-
-test('legacy Jekyll-era URLs still resolve to built files', async () => {
-  for (const file of LEGACY_FILES) {
-    await assert.doesNotReject(access(`public/${file}`), `public/${file} must exist`);
-  }
-  await assert.rejects(access('public/legacy'), 'the legacy/ copy root must be flattened, not nested');
-});
-
-test('robots.txt points crawlers at the sitemap', async () => {
-  const robots = await readFile('public/robots.txt', 'utf8');
-  assert.match(robots, /^Sitemap: https:\/\/voxpelli\.com\/sitemap\.xml$/m);
-});
-
-test('every redirect stub exists and points at a page that exists', async () => {
-  // Only `ny blogg` used to be checked — deleting another stub, or pointing
-  // one at a missing page, passed.
-  for (const { from, to } of redirects) {
-    const stub = await readFile(`public/${from}/index.html`, 'utf8');
-    assert.ok(stub.includes(`url=${escapeXml(to)}`), `${from} does not redirect to ${to}`);
-    await assert.doesNotReject(access(`public${decodeURIComponent(to)}index.html`), `redirect target ${to} (from ${from}) is missing`);
-  }
-});
-
-test('drafts never reach the production build, sitemap or feeds', async () => {
-  const sitemap = await readFile('public/sitemap.xml', 'utf8');
-  const feeds = await Promise.all(['all.xml', 'stream.xml', 'til/feed.atom', 'releases/feed.atom'].map(f => readFile(`public/${f}`, 'utf8')));
-  let drafts = 0;
-  for await (const draft of glob('src/**/page.draft.*')) {
-    drafts += 1;
-    const dir = draft.replace(/^src\//, '').replace(/\/page\.draft\.[a-z]+$/, '');
-    await assert.rejects(access(`public/${dir}/index.html`), `draft ${draft} was built`);
-    assert.ok(!sitemap.includes(`/${dir}/<`), `draft ${dir} is in the sitemap`);
-    for (const feed of feeds) assert.ok(!feed.includes(`/${dir}/"`), `draft ${dir} is in a feed`);
-  }
-  assert.ok(drafts > 0, 'expected draft pages in src/ — otherwise this test checks nothing');
 });
 
 test('feed entries escape titles and content exactly once', () => {
@@ -456,47 +309,6 @@ test('built feed content carries no raw markup', async () => {
     const xml = await readFile(`public/${feed}`, 'utf8');
     for (const [, body = ''] of xml.matchAll(/<content type="html">([\s\S]*?)<\/content>/g)) {
       assert.ok(!body.includes('<'), `${feed}: unescaped < inside <content>`);
-    }
-  }
-});
-
-test('sitemap includes every generated tag and topic page', async () => {
-  const xml = await readFile('public/sitemap.xml', 'utf8');
-  let count = 0;
-  for (const pattern of ['public/tags/**/index.html', 'public/til/topics/**/index.html']) {
-    for await (const filename of glob(pattern)) {
-      // On disk the path is decoded (`tags/samhälle/`); in the sitemap it is a URL.
-      const urlPath = encodeURI(filename.replace(/^public/, '').replace(/index\.html$/, ''));
-      assert.ok(xml.includes(`<loc>${escapeXml(globalVars.siteUrl + urlPath)}</loc>`), `missing ${urlPath} in sitemap`);
-      count += 1;
-    }
-  }
-  assert.ok(count > 1, 'expected generated tag pages in the production build');
-});
-
-test('sitemap excludes redirect stubs, feeds, and the 404 page', async () => {
-  const xml = await readFile('public/sitemap.xml', 'utf8');
-  const locPattern = /<loc>([^<]+)<\/loc>/g;
-  const locs = [...xml.matchAll(locPattern)].map(m => m[1] || '');
-
-  assert.ok(locs.length > 0, 'sitemap should have at least one <loc>');
-  assert.equal(new Set(locs).size, locs.length, 'sitemap locations must be unique');
-
-  for (const loc of locs) {
-    // Strip siteUrl to get the path (plus trailing slash)
-    const path = loc.replace(/^https?:\/\/[^/]+/, '');
-    assert.notEqual(path, '/404/', 'sitemap must not list the 404 page');
-    assert.doesNotMatch(loc, /\.xml(\/)?$/, `sitemap must not list feed/XML files: ${loc}`);
-  }
-
-  for (const { from } of redirects) {
-    // Redirect stubs live at `/${from}/` — ensure none appear in the sitemap.
-    const redirectUrl = `/${from}/`;
-    const encoded = `/${encodeURI(from)}/`;
-    for (const loc of locs) {
-      const path = loc.replace(/^https?:\/\/[^/]+/, '');
-      assert.notEqual(path, redirectUrl, `sitemap must not list redirect path: ${redirectUrl}`);
-      assert.notEqual(path, encoded, `sitemap must not list encoded redirect path: ${encoded}`);
     }
   }
 });
@@ -610,127 +422,6 @@ test('bilingual localized heading pattern is alive in output', async () => {
   assert.match(archive, /<strong[^>]*>Svar på:<\/strong>/, 'Swedish "Svar på:" localized heading must appear');
 });
 
-test('XSS: escapeXml neutralizes <script>-bearing tag names', () => {
-  // Regression: tags.template.js interpolates tag names into the page body and
-  // into vars.title — a tag containing <script>alert(1)</script> must be escaped.
-  const malicious = '<script>alert(1)</script>';
-  const escaped = escapeXml(malicious);
-  assert.ok(!escaped.includes('<script'), 'escaped tag must not contain raw <script');
-  assert.ok(!escaped.includes('</script'), 'escaped tag must not contain raw </script');
-  assert.match(escaped, /&lt;script&gt;/);
-  assert.match(escaped, /&lt;\/script&gt;/);
-
-  // Also guard the common attribute-breaker chars.
-  assert.equal(escapeXml('"\'&<>'), '&quot;&apos;&amp;&lt;&gt;');
-});
-
-test('XSS: tags page escapes tag names once in the body and title', () => {
-  const tag = 'r&d <script>alert(1)</script>';
-  const pages = tagsTemplate({
-    vars: globalVars,
-    data: {
-      globalAssets: { scripts: [], styles: [] },
-      allTags: { [tag]: [] },
-      tagCounts: [{ tag, count: 1 }],
-    },
-  });
-  const page = pages.find(({ outputName }) => outputName === `tags/${tagDirName(tag)}/index.html`);
-  assert.ok(page);
-  assert.match(page.content, /<title>Tag: r&amp;d &lt;script&gt;alert\(1\)&lt;\/script&gt; – VoxPelli<\/title>/);
-  assert.match(page.content, /class="content-title">Tag: r&amp;d &lt;script&gt;alert\(1\)&lt;\/script&gt;</);
-  assert.doesNotMatch(page.content, /&amp;amp;|<script>alert\(1\)<\/script>/);
-});
-
-test('XSS: TIL topic page escapes the heading and title once', () => {
-  const topic = 'r&d <script>alert(1)</script>';
-  const pages = topicsTemplate({
-    vars: globalVars,
-    data: {
-      globalAssets: { scripts: [], styles: [] },
-      tilPosts: [{ topic, category: 'til', date: '2026-01-01', pageUrl: '/til/example/' }],
-    },
-  });
-  assert.equal(pages.length, 1);
-  const page = pages[0];
-  assert.ok(page);
-  assert.match(page.content, /<title>TILs: r&amp;d &lt;script&gt;alert\(1\)&lt;\/script&gt; – VoxPelli<\/title>/);
-  assert.match(page.content, /TILs tagged with: r&amp;d &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.doesNotMatch(page.content, /&amp;amp;|<script>alert\(1\)<\/script>/);
-});
-
-test('XSS: safePostUrl allowlists safe schemes for href interpolation', () => {
-  // Regression: encodeURI alone does NOT encode `:` or `<`/`>`, so a
-  // `javascript:alert(1)` payload would survive. safePostUrl restricts
-  // postUrl to same-origin paths and http(s) URLs; anything else -> ''.
-  // (Where it is *applied* is pinned by behaviour in hostile-input.spec.js.)
-
-  // Same-origin absolute path — returned (with URI encoding of special chars).
-  assert.equal(safePostUrl('/2024/01/post/'), '/2024/01/post/');
-  assert.equal(safePostUrl('/path with space/'), '/path%20with%20space/');
-
-  // https: URL — returned encoded.
-  assert.equal(safePostUrl('https://example.com/foo'), 'https://example.com/foo');
-
-  // http: URL — returned encoded (allowlisted).
-  assert.equal(safePostUrl('http://example.com/foo'), 'http://example.com/foo');
-
-  // javascript: URL — rejected (empty string).
-  assert.equal(safePostUrl('javascript:alert(1)'), '');
-  assert.equal(safePostUrl('javascript:alert("x")<script>'), '');
-
-  // data: URL — rejected.
-  assert.equal(safePostUrl('data:text/html,<script>'), '');
-
-  // Other hostile schemes.
-  assert.equal(safePostUrl('vbscript:msgbox(1)'), '');
-  assert.equal(safePostUrl('file:///etc/passwd'), '');
-
-  // Protocol-relative URL — rejected. //evil.com starts with `/` but resolves
-  // to an external origin under the page's scheme, so it is NOT same-origin.
-  assert.equal(safePostUrl('//evil.com/path'), '');
-  assert.equal(safePostUrl('//cdn.example.com/x.js'), '');
-
-  // Empty / nullish — empty string.
-  assert.equal(safePostUrl(''), '');
-  /** @type {string | undefined} */
-  const undef = undefined;
-  assert.equal(safePostUrl(undef), '');
-
-  // Bare string that isn't a URL — rejected (new URL throws).
-  assert.equal(safePostUrl('not a url'), '');
-});
-
-test('XSS: safeHref combines scheme guard with attribute escape', () => {
-  // javascript: scheme — rejected (safePostUrl returns '', escapeXml of '' is '').
-  assert.equal(safeHref('javascript:alert(1)'), '');
-
-  // Same-origin path with a `"` — encoded through encodeURI + escapeXml.
-  // encodeURI does NOT encode `"`, so escapeXml must.
-  const out = safeHref('/path/with"quote');
-  assert.ok(!out.includes('"'), `safeHref output contains literal quote: ${out}`);
-  assert.ok(out.includes('&quot;') || out.includes('%22'), `expected encoded quote in ${out}`);
-
-  // https URL — intact (encoded) and non-empty.
-  const httpsOut = safeHref('https://example.com/');
-  assert.ok(httpsOut.length > 0, 'https URL must not be emptied');
-  assert.equal(httpsOut, 'https://example.com/');
-
-  // Nullish — empty.
-  assert.equal(safeHref(''), '');
-  /** @type {string | undefined} */
-  const undef = undefined;
-  assert.equal(safeHref(undef), '');
-
-  // Whitespace-padded URLs (copy-paste from frontmatter) must be trimmed,
-  // not silently dropped. `new URL(' https://x.com ')` throws strict-parse;
-  // without trim this would produce '' and hide legitimate URLs.
-  assert.equal(safeHref('  https://example.com/  '), 'https://example.com/');
-  assert.equal(safeHref('  /path/here  '), '/path/here');
-  assert.equal(safeHref('   '), ''); // all-whitespace → empty
-  // Whitespace-prefixed hostile scheme still rejected.
-  assert.equal(safeHref('  javascript:alert(1)  '), '');
-});
-
 test('SWARM-13 /articles/ page renders post-cards, no til-cards, ≤10 entries', async () => {
   // New /articles/ listing page (SWARM-13 Wave 1 Agent A1). Long-form article
   // summaries only — must not render TIL/bookmark/release cards (those live
@@ -833,7 +524,7 @@ test('XSS: built output contains no javascript:/data:/vbscript: URLs in href/src
   // End-to-end backstop for the URL safety convention: walk every built HTML
   // and feed file under public/ and assert that no hostile URL scheme survived
   // attribute-position rendering. async-htm-to-string's html`` tag escapes
-  // <>"'& but NOT URL schemes, so this is the only smoke test that catches a
+  // <>"'& but NOT URL schemes, so this is the only built-output test that catches a
   // bypass-safePostUrl regression in the full render pipeline. Pairs with the
   // local/no-unsafe-url-interpolation ESLint rule (write-time prevention).
   // Cover the same URL attribute set as the local/no-unsafe-url-interpolation

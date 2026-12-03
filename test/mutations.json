@@ -278,7 +278,7 @@
       "e2e"
     ],
     "e2e": [
-      "e2e/drawer-focus.test.js"
+      "e2e/drawer.test.js"
     ]
   },
   {

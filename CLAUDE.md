@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Since DomStack 12.4.1, `npm run build` while dev runs **hands off to the watcher** (same `--copy` flags) instead of building: `public/` then holds the *dev* output (unhashed assets), so smoke tests fail. Stop dev before `npm run build` / `npm test`, or pass `--replace-watch` to stop it for you
 - `npm run build` — clean production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it)
-- `npm test` — full pipeline: `check` + build + smoke tests (also runs on pre-push via husky)
+- `npm test` — full pipeline: `check` + build + node tests (also runs on pre-push via husky)
 - `npm run check` — every `check:*` in parallel: lint, tsc, tsc-browser, type-coverage, knip (no build)
 - `npm run check:lint` — ESLint only
 - `npm run check:tsc` — TypeScript type checking only
-- `npm run test:build` — smoke tests only (requires prior build): `node --test 'test/**/*.spec.js'`
+- `npm run test:build` — node tests only (requires prior build): `node --test 'test/**/*.spec.js'`
 - `npm run test:e2e` — the CI-gated Playwright run: desktop chromium ONLY (requires prior build)
 - `npm run e2e` — both Playwright projects: chromium + Pixel 5 mobile. The mobile project carries a known red baseline (~12 failures — sidebar-resident controls live in the closed drawer at mobile width; tracked in beads) and is NOT run in CI, so local red under `[mobile]` is expected until the baseline is burned down
 - `npm run build-drafts` / `npm run dev-drafts` — production build / watch mode including `.draft.*` pages
@@ -99,9 +99,9 @@ DomStack (`@domstack/static` v12) static site generator with convention-based fi
 
 **Public contracts — `test/contracts.spec.js`.** The irreversible things: feed identities (every entry `<id>`/`<updated>`, feed `<id>`/`<title>`) pinned to a ledger captured from the live Jekyll feeds *before* cutover (`test/contracts/feed-identities.json`), every URL the Jekyll site served (`test/contracts/url-inventory.txt`), and the service-worker version being substituted. Both ledgers are **append-only**: never regenerate them from the build (that would bless whatever the build broke). A legitimate change — a post gaining `updated:`, a URL deliberately dropped — is a hand edit in the same commit, so it is a reviewed diff.
 
-Smoke tests in `test/smoke.spec.js` use `node:test`. They read build output from `public/` and validate: homepage structure, Atom feed content, webmention forms, redirects, sitemap, service worker, and absence of defunct services.
+Node tests (`node:test`) live in `test/`, one file per risk: `contracts.spec.js` (above), `content-integrity.spec.js` (walks the production build in `public/`: links, assets, feeds, microformats, webmentions, escaping), `units.spec.js` (source functions with edge-case and hostile input), `hostile-input.spec.js` (XSS through the real renderers), `design-tokens.spec.js` (contrast, dark-mode sync, radius/shadow fences), `build.spec.js` and `drafts-build.spec.js` (temp-directory DomStack builds). Shared constants live in `test/helpers/`.
 
-Smoke tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. DomStack's default clean removes everything in `public/` first, including stale draft and hashed outputs. Watch mode does not clean.
+The built-output tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. DomStack's default clean removes everything in `public/` first, including stale draft and hashed outputs. Watch mode does not clean.
 
 E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project, which has a known red baseline (see Build Commands above). A real mobile regression must be judged against that baseline SET, not against "is anything red".
 
@@ -113,7 +113,7 @@ E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run again
 
 **`e2e/` is NOT type-checked** — `tsconfig.json` covers `src/`, `tools/`, `test/` only, so unknown `test.use()` keys and other type errors in e2e never surface. `npm run check` does not validate e2e code.
 
-**Playwright prints `✘` for `test.fail()` expected-failures but counts them as passed** — read the summary line, not the glyphs. `e2e/drawer-focus.test.js` has one (the drawer has no focus trap yet).
+**Playwright prints `✘` for `test.fail()` expected-failures but counts them as passed** — read the summary line, not the glyphs. `e2e/drawer.test.js` has one (the drawer has no focus trap yet).
 
 ## Deployment (GitHub Pages — decided 2026-12-03)
 
@@ -128,7 +128,7 @@ E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run again
 **Brand personality**: Thoughtful, Technical, Warm.
 
 **"Sovereign Warmth" theme** (current foundation, open to evolution):
-- Palette: warm parchment canvas (`#f4f1eb`), deep ink (`#2c2a28`), falu red accent (`#8c2121`), cloudberry orange (`#d97714`), stone borders. **Cloudberry is a display accent only** — small text must use `--color-cloudberry-text` (`#984200`), which is the AA-safe variant; the raw accent is 2.6:1 and fails WCAG AA. Enforced by `test/token-contrast.spec.js`
+- Palette: warm parchment canvas (`#f4f1eb`), deep ink (`#2c2a28`), falu red accent (`#8c2121`), cloudberry orange (`#d97714`), stone borders. **Cloudberry is a display accent only** — small text must use `--color-cloudberry-text` (`#984200`), which is the AA-safe variant; the raw accent is 2.6:1 and fails WCAG AA. Enforced by `test/design-tokens.spec.js`
 - Typography: Newsreader (serif, headings/article body), Public Sans (sans, UI), JetBrains Mono (mono, metadata/nav/code). Fluid `clamp()` sizing
 - Layout: Two-column sidebar (340px) + content area on desktop, stacked mobile. **The sidebar must NEVER scroll** — it's a landmark, not a scroll region. It is sticky only above a `min-height: 860px` guard (its content is 781–833px); below that it goes static and scrolls with the page, so its footer stays reachable. If content outgrows the guard, trim it or raise the guard — never add `overflow-y: auto`. `e2e/sidebar.test.js` fails loudly if the content stops fitting
 - Mobile: hamburger menu via `<button aria-expanded>` + `.js/.no-js` class toggle (NOT `<details>/<summary>` — accessibility issues). Nav drawer is a fixed overlay with z-index stacking managed via `:has()` on `.sidebar`

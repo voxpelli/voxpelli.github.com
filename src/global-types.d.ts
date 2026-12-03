@@ -10,7 +10,7 @@ export interface SiteVars {
    * ever served starts with `http://voxpelli.com` (no trailing slash on the
    * path), decoupled from the canonical `https://` link. Changing this — or
    * deriving ids from `siteUrl` — re-floods every subscriber with duplicates,
-   * irreversibly. `test/smoke.spec.js` pins the scheme.
+   * irreversibly. `test/contracts.spec.js` pins the scheme.
    */
   feedUidBase: string;
   authorName: string;

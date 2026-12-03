@@ -279,7 +279,7 @@
       },
       {
         "name": "The Two Cloudberries Rule",
-        "body": "--color-cloudberry is for borders and display; --color-cloudberry-text is for small text. The display colour fails WCAG AA below ~18px. Enforced by test/token-contrast.spec.js, including against the hover surface axe cannot reach.",
+        "body": "--color-cloudberry is for borders and display; --color-cloudberry-text is for small text. The display colour fails WCAG AA below ~18px. Enforced by test/design-tokens.spec.js, including against the hover surface axe cannot reach.",
         "section": "colors"
       },
       {

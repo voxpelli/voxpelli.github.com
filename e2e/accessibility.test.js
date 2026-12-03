@@ -149,7 +149,7 @@ test.describe('accessibility: dark mode', () => {
 // But that is only one of the stylesheet's two dark branches: a first-time
 // visitor with a dark OS and no stored preference gets NO data-theme attribute
 // at all, and is styled by `@media (prefers-color-scheme: dark) :root:not([data-theme])`.
-// dark-mode-sync.spec.js proves the two blocks declare the same VALUES, but
+// design-tokens.spec.js proves the two blocks declare the same VALUES, but
 // nothing proved the media branch actually applies. Drive it with a dark OS and
 // no setTheme() call, so the branch real users land on is the one axe scans.
 test.describe('accessibility: OS dark (prefers-color-scheme, no data-theme)', () => {

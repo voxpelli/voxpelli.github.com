@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 /**
  * SWARM-11 H1 — Webmention form keyboard focus + dark-mode contrast.
  *
- * test/smoke.spec.js asserts the form renders (structural). This file adds
+ * test/content-integrity.spec.js asserts the form renders (structural). This file adds
  * the deeper quality checks:
  *
  *   1. Keyboard navigation reaches the URL input and submit button.

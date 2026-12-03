@@ -161,7 +161,7 @@ beige, and the beige is generic. Fix the accents, never deepen the background.
 
 **The Two Cloudberries Rule.** `--color-cloudberry` is for **borders and display**;
 `--color-cloudberry-text` is for **small text**. Never use the display colour on text — it fails WCAG AA
-below ~18px. This is not advisory: `test/token-contrast.spec.js` fails the build if the text variant
+below ~18px. This is not advisory: `test/design-tokens.spec.js` fails the build if the text variant
 drops below 4.5:1 against every surface it renders on (including the hover surface, which axe cannot
 reach).
 

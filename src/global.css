@@ -23,7 +23,7 @@
      with color-mix(currentColor 10%, transparent), so the text colour also sets
      its background; and the pill sits inside .til-card, which swaps to
      --color-canvas-alt on hover. The value must clear 4.5:1 on BOTH composites
-     (5.16:1 resting, 4.66:1 hover). test/token-contrast.spec.js enforces this —
+     (5.16:1 resting, 4.66:1 hover). test/design-tokens.spec.js enforces this —
      do not retune by eye. Use for cloudberry small TEXT; keep --color-cloudberry
      for non-text decoration. */
   --color-cloudberry-text: #984200;
@@ -74,7 +74,7 @@
      no pill step, and there must not be one — pills are an explicit
      anti-reference (the "corporate dev-marketing blog"). A radius outside
      this set is drift, not a new size: reach for the nearest step, or amend
-     DESIGN.md and the sidecar together. test/token-contrast.spec.js enforces
+     DESIGN.md and the sidecar together. test/design-tokens.spec.js enforces
      this — a literal border-radius fails the build; `.impeccable/design.json`
      documents the rule for design tooling. */
   --rounded-hairline: 1px;
@@ -136,7 +136,7 @@
 /* No-JS fallback: follows OS preference when FOWT script hasn't run */
 /* Dark-mode blocks are INTENTIONALLY duplicated — the media-query branch
    handles OS auto-follow when JS omits data-theme; the attribute branch
-   handles explicit user override. See test/dark-mode-sync.spec.js — tests
+   handles explicit user override. See test/design-tokens.spec.js — tests
    catch silent drift between the two blocks during palette revisions. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
