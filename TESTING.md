@@ -64,7 +64,7 @@ npm run test:e2e -- --project=chromium   # desktop only, a quicker local loop
 npm run test:mutations [-- M31-drawer-escape …]   # mutation gate, local only, slow
 ```
 
-- **Stop `npm run dev` first.** Since DomStack 12.4.1, a build started while the watcher runs hands off to it. `public/` then holds the dev output, with unhashed assets, and the built-output tests fail.
+- **`npm test` stops a running `npm run dev`.** `npm run build` passes DomStack's `--replace-watch`, so instead of handing off to the watcher (which would leave the dev output, with unhashed assets, in `public/`) it stops the watcher and builds fresh. Restart dev afterwards.
 - **No Playwright browser download?** Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium`.
 
 ## Contract ledgers

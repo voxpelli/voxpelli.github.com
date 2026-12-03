@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build Commands
 
-- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Since DomStack 12.4.1, `npm run build` while dev runs **hands off to the watcher** (same `--copy` flags) instead of building: `public/` then holds the *dev* output (unhashed assets), so smoke tests fail. Stop dev before `npm run build` / `npm test`, or pass `--replace-watch` to stop it for you
-- `npm run build` — clean production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it)
+- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Since DomStack 12.4.1 a plain `domstack` build while dev runs **hands off to the watcher** (same `--copy` flags), so `public/` keeps the *dev* output (unhashed assets). That's fine for a quick check, but not for tests or a deploy
+- `npm run build` — clean production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it). It passes `--replace-watch`: if `npm run dev` is running for the same folders, the build **stops that watcher** and builds fresh, so `npm test` and the deploy always see real production output. Restart dev afterwards
 - `npm test` — full pipeline: `check` + build + node tests (also runs on pre-push via husky)
 - `npm run check` — every `check:*` in parallel: lint, tsc, tsc-browser, type-coverage, knip (no build)
 - `npm run check:lint` — ESLint only
