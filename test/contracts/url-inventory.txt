@@ -1,0 +1,154 @@
+# Every URL the Jekyll site served (derived from origin/master on 2026-12-03: _posts permalinks
+# /:categories/:year/:month/:title/ with front-matter date/slug, top-level pages and static files,
+# jekyll-paginate /archive/full/N/). Each must resolve in the build — as a page, a file or a
+# redirect stub. APPEND-ONLY: never edit or remove a line; a URL we deliberately drop moves to a
+# '# dropped:' line with the reason.
+# dropped: /env-less-semistandard.js — a dev-only ESLint config Jekyll published by accident; nothing links to it
+/
+/2008/12/ny blogg/
+/2008/12/ny-blogg/
+/2009/01/backchannels och googlebuggar/
+/2009/01/backchannels-och-googlebuggar/
+/2009/01/pingback multiping och global redirect/
+/2009/01/pingback-multiping-och-global-redirect/
+/2009/02/norsk ie 6 revolt inledd jippie/
+/2009/02/norsk-ie-6-revolt-inledd-jippie/
+/2009/05/presentationer konferenser och meetups/
+/2009/05/presentationer-konferenser-och-meetups/
+/2009/07/s-vrnar-du-om-open-source-projekt/
+/2009/07/sa varnar du om open source projekt/
+/2010/07/fika som pa gymmet med fastpris/
+/2010/07/fika-som-p-gymmet-med-fastpris/
+/2010/09/du rostar inte bara pa valdagen/
+/2010/09/du-rstar-inte-bara-p-valdagen/
+/2010/10/iphone alarmen forvirrade nu i vintertider/
+/2010/10/iphonealarmen forvirrade nu i vintertider/
+/2010/10/iphonealarmen-frvirrade-nu-i-vintertider/
+/2010/10/satsa alltid med hela hjartat/
+/2010/10/satsa-alltid-med-hela-hjrtat/
+/2010/11/ubuntu cola en onodig rattvisemarkning/
+/2010/11/ubuntu-cola-en-ondig-rttvisemrkning/
+/2011/03/sista dagen pa good old/
+/2011/03/sista-dagen-p-good-old/
+/2011/08/moving-to-jekyll-and-english/
+/2011/10/activity-streams-flattr-api/
+/2012/04/server-controlled-ajax-at-flattr/
+/2012/07/time-for-new-adventures/
+/2012/10/relspider-what-why/
+/2012/10/tent-ostatus-historielektionen/
+/2012/10/why-federate-just-the-social-web/
+/2013/02/a-kassan-webbutvecklare/
+/2013/12/webmentions-for-static-pages/
+/2014/05/better-colors-with-sasscript/
+/2014/08/back-to-the-startup-world/
+/2014/10/indie-config-overview/
+/2015/01/pubsub-with-postgres-and-node-js/
+/2015/03/ios-safari-url-copy-paste-bug/
+/2015/04/co-maintainer-best-practises/
+/2015/07/people-are-made-of-color/
+/2015/09/oberoende-sociala-webben-2015/
+/2016/01/2015-in-review/
+/2016/01/my-2015-in-freelance/
+/2016/03/experts-dont-change-the-world/
+/2016/03/my-2015-in-indieweb/
+/2016/03/my-2015-in-startup/
+/2016/03/my-2015-in-summary/
+/2016/07/better-handle-npm-modules/
+/2017/06/nar-tagtrafiken-kollapsar/
+/2019/10/use-type-script-3-7-to-generate/
+/about/
+/all.xml
+/archive/
+/archive/full/
+/archive/full/10/
+/archive/full/2/
+/archive/full/3/
+/archive/full/4/
+/archive/full/5/
+/archive/full/6/
+/archive/full/7/
+/archive/full/8/
+/archive/full/9/
+/avatar.jpg
+/avatar.png
+/css/img/loader.gif
+/css/style.css
+/demo/indie-config/
+/demo/indie-config/config.html
+/demo/indie-config/main.js
+/demo/indie-config/style.css
+/demo/responsivemenu/
+/demo/responsivemenu/style.css
+/english.xml
+/google545af3e578b0dfae.html
+/images/2015-03-15/iosbug.gif
+/images/launcher-icon.png
+/js/indieconfig.js
+/js/webaction.js
+/links/
+/links/2015/07/foo/
+/links/2015/07/post-css-or-sass-future-syntax-or/
+/links/2015/08/cross-platform-ui-in-git-hub-desktop/
+/links/2015/09/dev-opera-houdini-task-force/
+/links/2015/11/adactio-journal-my-first-service-worker/
+/links/2016/01/the-website-obesity-crisis/
+/links/2016/02/hbo-doesn-t-care-that-people/
+/links/2016/02/here-s-what-warren-spector-s-doing/
+/links/2016/03/the-division-isn-t-just-ubisoft-s/
+/links/2016/06/why-britain-banned-mobile-apps/
+/links/2016/07/why-the-far-right-is/
+/links/2017/01/trump-the-know-nothing-victor/
+/links/2017/07/adactio-journal-container-queries/
+/links/2017/07/cm2-night-rider-our-first/
+/links/2017/07/jag-laste-sapos-granskning-av/
+/links/2019/04/007-oppna-sociala-natverk/
+/links/all.xml
+/manifest.json
+/mentions/
+/offline/
+/robots.txt
+/social/
+/social/2015/07/42968/
+/social/2015/07/47843/
+/social/2015/07/63251/
+/social/2015/07/precis-just-sa-episkt/
+/social/2015/08/51637/
+/social/2016/03/58106/
+/social/2016/03/85338/
+/social/2016/04/71071/
+/social/2016/04/76178/
+/social/2016/07/48387/
+/social/2016/07/53228/
+/social/2016/07/54091/
+/social/2016/07/54098/
+/social/2016/07/76599/
+/social/2016/08/44800/
+/social/2016/09/40722/
+/social/2016/11/72086/
+/social/2017/01/66286/
+/social/2017/01/67296/
+/social/2017/01/72441/
+/social/2017/02/31343/
+/social/2017/02/43872/
+/social/2017/02/63510/
+/social/2017/02/67106/
+/social/2017/03/55604/
+/social/2017/05/56013/
+/social/2017/05/58510/
+/social/2017/06/49583/
+/social/2017/06/69233/
+/social/2017/07/49938/
+/social/2017/07/50207/
+/social/2017/07/67738/
+/social/2017/07/68063/
+/social/2017/08/27994/
+/social/2017/08/57194/
+/social/2018/04/33142/
+/social/2018/12/38963/
+/social/2018/12/40669/
+/social/2019/01/70657/
+/social/2019/02/71908/
+/social/2019/07/48303/
+/social/2019/09/34391/
+/social/2019/11/57997/
+/sw.js

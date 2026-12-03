@@ -1,0 +1,16 @@
+name: Linting
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: voxpelli/ghatemplates/.github/workflows/lint.yml@e2028e13af5697c634052a664b5cab7b02aa7bfa # main (pinned 2026-12-02; bump by hand if Renovate does not)
+    with:
+      lockfile: true

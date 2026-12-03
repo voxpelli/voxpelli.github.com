@@ -1,0 +1,144 @@
+{
+  "capturedAt": "2026-12-03",
+  "source": "https://voxpelli.com (Jekyll build of 2019-11-13, served by Netlify) — captured before cutover",
+  "feeds": {
+    "all.xml": {
+      "id": "https://voxpelli.com/",
+      "title": "Pelle Wessman",
+      "entries": [
+        {
+          "id": "http://voxpelli.com/2019/10/use-type-script-3-7-to-generate",
+          "updated": "2019-10-07T15:42:27+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2017/06/nar-tagtrafiken-kollapsar",
+          "updated": "2017-06-28T15:41:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/07/better-handle-npm-modules",
+          "updated": "2016-07-05T17:10:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/experts-dont-change-the-world",
+          "updated": "2016-03-13T13:50:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/my-2015-in-summary",
+          "updated": "2016-03-13T10:00:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/my-2015-in-indieweb",
+          "updated": "2016-03-12T15:55:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/my-2015-in-startup",
+          "updated": "2016-03-10T22:30:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/01/my-2015-in-freelance",
+          "updated": "2016-01-03T10:00:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/01/2015-in-review",
+          "updated": "2016-01-03T10:00:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2015/09/oberoende-sociala-webben-2015",
+          "updated": "2015-09-18T19:00:00+00:00"
+        }
+      ]
+    },
+    "english.xml": {
+      "id": "https://voxpelli.com/english.xml",
+      "title": "Pelle Wessman – English posts",
+      "entries": [
+        {
+          "id": "http://voxpelli.com/2019/10/use-type-script-3-7-to-generate",
+          "updated": "2019-10-07T15:42:27+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/07/better-handle-npm-modules",
+          "updated": "2016-07-05T17:10:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/experts-dont-change-the-world",
+          "updated": "2016-03-13T13:50:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/my-2015-in-summary",
+          "updated": "2016-03-13T10:00:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/my-2015-in-indieweb",
+          "updated": "2016-03-12T15:55:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/03/my-2015-in-startup",
+          "updated": "2016-03-10T22:30:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/01/my-2015-in-freelance",
+          "updated": "2016-01-03T10:00:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2016/01/2015-in-review",
+          "updated": "2016-01-03T10:00:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2015/07/people-are-made-of-color",
+          "updated": "2015-07-04T10:15:00+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/2015/04/co-maintainer-best-practises",
+          "updated": "2015-04-05T14:20:00+00:00"
+        }
+      ]
+    },
+    "links/all.xml": {
+      "id": "https://voxpelli.com/links/all.xml",
+      "title": "Pelle Wessman – Links",
+      "entries": [
+        {
+          "id": "http://voxpelli.com/links/2019/04/007-oppna-sociala-natverk",
+          "updated": "2019-04-23T10:00:34+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2017/07/jag-laste-sapos-granskning-av",
+          "updated": "2017-07-24T15:46:42+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2017/07/cm2-night-rider-our-first",
+          "updated": "2017-07-20T12:10:51+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2017/07/adactio-journal-container-queries",
+          "updated": "2017-07-20T12:05:30+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2017/01/trump-the-know-nothing-victor",
+          "updated": "2017-01-15T10:52:45+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2016/07/why-the-far-right-is",
+          "updated": "2016-07-04T09:32:31+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2016/06/why-britain-banned-mobile-apps",
+          "updated": "2016-06-06T13:32:55+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2016/03/the-division-isn-t-just-ubisoft-s",
+          "updated": "2016-03-11T21:56:35+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2016/02/hbo-doesn-t-care-that-people",
+          "updated": "2016-02-21T17:08:46+00:00"
+        },
+        {
+          "id": "http://voxpelli.com/links/2016/02/here-s-what-warren-spector-s-doing",
+          "updated": "2016-02-21T16:56:14+00:00"
+        }
+      ]
+    }
+  }
+}
