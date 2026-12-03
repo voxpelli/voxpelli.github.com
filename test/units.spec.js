@@ -23,9 +23,15 @@ import topicsTemplate from '../src/til/topics.template.js';
 
 /**
  * @param {Record<string, unknown>} vars
- * @returns {Array<{ pageInfo: { path: string }, vars: Record<string, unknown> }>}
+ * @param {string|undefined} [path]
+ * @returns {import('../src/global-types.d.ts').PageData[]}
  */
-const article = vars => [{ pageInfo: { path: 'x' }, vars: { layout: 'article', ...vars } }];
+const article = (vars, path = 'x') => {
+  const page = /** @type {import('../src/global-types.d.ts').PageData} */ (/** @type {unknown} */ ({
+    sourceId: path, pageInfo: { path }, vars: { layout: 'article', ...vars },
+  }));
+  return [page];
+};
 
 test('excerpts never cut inside a blockquote or list', () => {
   const html = '<blockquote><p>one</p><p>two</p><p>three</p></blockquote><p>after the quote, long enough to count</p><p>and more text after that one too</p><p>a tail paragraph that is clearly long enough</p>';
@@ -58,6 +64,18 @@ test('an invalid `updated:` fails the build naming the post', () => {
 test('an unquoted YAML `updated:` (parsed to a Date) is kept, not dropped', () => {
   const [post] = filterAndSortPosts(article({ date: '2015-01-01', updated: new Date('2024-06-01T10:00:00Z') }));
   assert.equal(post?.updated, '2024-06-01T10:00:00.000Z');
+});
+
+test('posts with the same date keep the published (Jekyll) order: later path first', () => {
+  // Two real posts share 2016-01-03T10:00Z. Their order is in the live feeds
+  // and the post navigation, so it must not depend on the order the pages
+  // were read in.
+  const [review] = article({ date: '2016-01-03T10:00:00.000Z' }, '2016/01/2015-in-review');
+  const [freelance] = article({ date: '2016-01-03T10:00:00.000Z' }, '2016/01/my-2015-in-freelance');
+  assert.ok(review && freelance);
+  for (const input of [[review, freelance], [freelance, review]]) {
+    assert.deepEqual(filterAndSortPosts(input).map(p => p.path), ['2016/01/my-2015-in-freelance', '2016/01/2015-in-review']);
+  }
 });
 
 test('safePostUrl does not double-encode existing escapes', () => {

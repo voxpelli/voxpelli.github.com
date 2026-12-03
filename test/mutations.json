@@ -482,5 +482,15 @@
     "suites": [
       "node"
     ]
+  },
+  {
+    "id": "M39-post-tie-order",
+    "description": "posts with the same date fall back to page-read order instead of Jekyll's later-path-first",
+    "file": "src/lib/posts.js",
+    "from": "(a.pageInfo.path < b.pageInfo.path ? 1 : (a.pageInfo.path > b.pageInfo.path ? -1 : 0))",
+    "to": "0",
+    "suites": [
+      "node"
+    ]
   }
 ]

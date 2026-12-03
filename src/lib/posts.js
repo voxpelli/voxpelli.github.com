@@ -1,4 +1,4 @@
-import { parseDateSafe } from './utils.js';
+import { queryPages } from '@domstack/static';
 
 /**
  * Shared post-filtering and sorting logic for indexes, feeds, and archives.
@@ -26,28 +26,61 @@ import { parseDateSafe } from './utils.js';
  */
 
 /**
- * Filter pages for blog posts (layout === 'article' with a truthy date),
- * map to a minimal post object, and sort descending by date.
+ * A post's date, parsed. Fails loudly: downstream parseDateSafe() would
+ * otherwise turn a typo like `2015-13-01` into "now", sorting the post to the
+ * top, stamping today's date on it, and filing it under a NaN-year heading.
+ * (queryPages itself would quietly sort an invalid date last.)
  *
- * @param {Array<{ pageInfo: { path: string }, vars: Record<string, unknown> }>} pages
+ * @param {import('../global-types.d.ts').PageData} page
+ * @returns {Date}
+ */
+function postDate ({ pageInfo, vars }) {
+  const parsedDate = vars['date'] instanceof Date ? vars['date'] : new Date(/** @type {string} */ (vars['date']));
+  if (Number.isNaN(parsedDate.getTime())) {
+    throw new TypeError(`Invalid date ${JSON.stringify(vars['date'])} in ${pageInfo.path || '/'}`);
+  }
+  return parsedDate;
+}
+
+/**
+ * Newest first, and for equal dates the later path first. That is Jekyll's
+ * order (it sorts by date, then path, and feeds reverse it), which the live
+ * feeds and post navigation were published in. queryPages' own sortBy can't
+ * express it: its tie-break is always sourceId ascending, which flips the two
+ * posts dated 2016-01-03T10:00Z.
+ *
+ * @param {import('../global-types.d.ts').PageData} a
+ * @param {import('../global-types.d.ts').PageData} b
+ * @returns {number}
+ */
+function newestFirst (a, b) {
+  return (postDate(b).getTime() - postDate(a).getTime()) ||
+    (a.pageInfo.path < b.pageInfo.path ? 1 : (a.pageInfo.path > b.pageInfo.path ? -1 : 0));
+}
+
+/**
+ * Select blog posts (layout === 'article' with a truthy date) with DomStack's
+ * queryPages, sort them newest first, and project each to a minimal post
+ * object.
+ *
+ * @param {import('../global-types.d.ts').PageData[]} pages
  * @returns {BasePost[]}
  */
 export function filterAndSortPosts (pages) {
-  return pages
-    .filter(p => p.vars && p.vars.layout === 'article' && p.vars.date)
-    .map(p => {
-      const { vars } = p;
-      const pagePath = p.pageInfo.path;
+  const articles = queryPages(pages, {
+    vars: { layout: 'article' },
+    where: page => Boolean(page.vars['date']),
+  });
+  // Validate every date up front: a comparator never runs for a lone post.
+  for (const page of articles) postDate(page);
+
+  return articles
+    .toSorted(newestFirst)
+    .map(page => {
+      const { vars } = page;
+      const pagePath = page.pageInfo.path;
       // DomStack pageInfo.path is the directory path (e.g., "2015/01/pubsub-with-postgres-and-node-js")
       const pageUrl = pagePath ? '/' + pagePath + '/' : '/';
-
-      // Fail loudly here, once: downstream parseDateSafe() would otherwise turn
-      // a typo like `2015-13-01` into "now" — sorting the post to the top,
-      // stamping today's date on it, and filing it under a NaN-year heading.
-      const parsedDate = vars.date instanceof Date ? vars.date : new Date(/** @type {string} */ (vars.date));
-      if (Number.isNaN(parsedDate.getTime())) {
-        throw new TypeError(`Invalid date ${JSON.stringify(vars.date)} in ${pagePath || '/'}`);
-      }
       // Same for `updated`: it feeds the Atom <updated>, where an invalid value
       // used to surface as an anonymous RangeError deep in feed rendering.
       if (vars.updated !== undefined && Number.isNaN((vars.updated instanceof Date ? vars.updated : new Date(/** @type {string} */ (vars.updated))).getTime())) {
@@ -77,6 +110,5 @@ export function filterAndSortPosts (pages) {
           Object.entries(vars).filter(([k]) => k.startsWith('mf-'))
         ),
       };
-    })
-    .toSorted((a, b) => parseDateSafe(b.date).getTime() - parseDateSafe(a.date).getTime());
+    });
 }

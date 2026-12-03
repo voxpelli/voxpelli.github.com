@@ -17,8 +17,8 @@ its `@domstack/sync` watch/serve layer. Last verified against **12.4.1**
 
 ## Upstream Opportunities
 
-- **Adopt `queryPages` in `src/lib/posts.js`** (2026-12-03) — 12.4.1 ships the shared post-collection helper we asked for (`queryPages({ dir, vars, where, sortBy, order, limit })`). Our `filterAndSortPosts` also projects posts and fails loudly on invalid dates, so adoption is a refactor of the filter/sort half only. Follow-up, not urgent.
-  Source: src/lib/posts.js · Ownership: us
+- **`queryPages`: let the tie-break follow `order`, or accept a comparator** (2026-12-03) — `sortBy` ties always break on `sourceId` *ascending*, even with `order: 'desc'`. A newest-first listing of two posts with the same date therefore comes out in the opposite order to Jekyll's (date, then path, reversed). This site has one such pair (`2016/01/2015-in-review` and `2016/01/my-2015-in-freelance`, both 2016-01-03T10:00Z), and their order is in the live feeds. Ask: apply `order` to the `sourceId` tie-break too, or take a `compare (a, b)` option for multi-key sorts. [upstream: searched, none found 2026-12-03]
+  Ownership: shared · Workaround: full — `src/lib/posts.js` uses `queryPages` for selection only and sorts with its own date-then-path comparator; `test/units.spec.js` pins the order (mutation M39)
 
 ## Resolved
 
@@ -46,7 +46,7 @@ The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239,
 | — | Stale `pretty@2` dependency | Fixed in 12.4.1: `js-beautify@^2.0.3` directly (`5c46c38`); built HTML byte-identical | See the js-beautify advisory bug above |
 | — | HTML frontmatter not stripped | **Declined, documented** in 12.4.1: "html pages do not support YAML frontmatter" (editor/highlighter support) | `page.vars.js` beside `page.html`, permanently |
 | — | `@domstack/sync` `.d.ts` imports `ws` without `@types/ws` | Fixed in `@domstack/sync` 0.1.1, required by 12.4.1 (`c9adf60`); a `skipLibCheck: false` consumer passes | `skipLibCheck` removed entirely (the last offender, eslint-plugin-package-json, is overridden to 1.14) |
-| — | Shared post-collection helper | Shipped in 12.4.1 as `queryPages` (`0585676`) | Not adopted yet — see Opportunities |
+| — | Shared post-collection helper | Shipped in 12.4.1 as `queryPages` (`0585676`) | Adopted 2026-12-03 for selection in `src/lib/posts.js`; sorting stays ours (see Opportunities); built site byte-identical |
 
 ## Trend Reviews
 
