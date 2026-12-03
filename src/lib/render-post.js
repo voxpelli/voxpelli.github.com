@@ -221,18 +221,17 @@ function renderBookmarkCard ({ content, nonenglish, post, swedish }) {
           </h3>
         </div>
         <span class="p-category" hidden>links</span>
-        ${safeBookmarkUrl
-          // The title links to the bookmarked page (u-bookmark-of), so without
-          // this the h-entry had no permalink at all (Jekyll's had one). A
-          // <data> carries u-url for parsers without adding a click target
-          // under the card cover.
-          ? html`<data class="u-url u-uid" value=${safeUrl} hidden></data>`
-          : ''}
         ${rawHtml(excerpt.excerptHtml)}
         <div class="til-card-footer">
           ${rawHtml(excerpt.readMoreHtml)}
           <div class="til-card-meta">
-            <relative-time><time class="dt-published" datetime=${isoDate}>${isoDateShort}</time></relative-time>
+            ${safeBookmarkUrl
+              // The title links to the bookmarked page (u-bookmark-of), so the
+              // date is the permalink: the h-entry's u-url, and the visible
+              // route to the note even when the excerpt is shown in full and
+              // there is no "Read full note" link (as on like posts).
+              ? html`<a class="u-url u-uid" href=${safeUrl}><relative-time><time class="dt-published" datetime=${isoDate}>${isoDateShort}</time></relative-time></a>`
+              : html`<relative-time><time class="dt-published" datetime=${isoDate}>${isoDateShort}</time></relative-time>`}
             ${domain ? html`<span class="domain-badge" aria-hidden="true">${domain}</span>` : ''}
             ${PostTags({ category: post.category, headingLang: false, swedish: swedish || false, tags })}
           </div>

@@ -162,6 +162,19 @@ test.describe('a card goes where its title goes', () => {
     expect(await hrefAtElement(card, '.post-type-badge'), 'the LINK pill must still reach /links/')
       .toBe('/links/');
   });
+
+  test('every bookmark card keeps a route to the note — its date — even when shown in full', async ({ page }) => {
+    // Cards whose excerpt is NOT truncated have no "Read full note"; before the
+    // date became a link, those had no visible route to the note at all.
+    const card = page.locator('.til-card--bookmark:not(:has(.post-read-more))').first();
+    await expect(card, 'expected an untruncated bookmark card, or this test is vacuous').toBeVisible();
+    await card.scrollIntoViewIfNeeded();
+
+    const permalink = await card.locator('.til-card-meta a.u-url').getAttribute('href');
+    expect(permalink).toMatch(/^\/links\//);
+    expect(await hrefAtElement(card, '.til-card-meta a.u-url'), 'the date must reach the note, not the source')
+      .toBe(permalink);
+  });
 });
 
 test.describe('the cover does not eat the decorations it shares a pseudo-element with', () => {
