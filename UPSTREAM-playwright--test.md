@@ -13,7 +13,7 @@ Tracks `@playwright/test`, the e2e runner. Last verified against **1.65.2** on 2
 
 ## Bugs
 
-- **List reporter prints the same `✘` for `test.fail()` expected failures as for real failures** (2026-07-16) [minor] — An expected failure renders with the red cross a genuine failure gets; only the summary reveals the run passed. `e2e/drawer-focus.test.js` carries `test.fail()` focus-trap placeholders, so every local run *looks* like failures, and CLAUDE.md tells readers to trust the summary line, not the glyphs. The HTML reporter already badges expected failures separately. Last checked on 1.61.1. The same ask for UI mode was done in [microsoft/playwright#35582](https://github.com/microsoft/playwright/issues/35582) (closed as completed 2025-04); nothing for the list reporter. [upstream: searched, none found 2026-12-02]
+- **List reporter prints the same `✘` for `test.fail()` expected failures as for real failures** (2026-07-16) [minor] — An expected failure renders with the red cross a genuine failure gets; only the summary reveals the run passed. `e2e/drawer.test.js` carries a `test.fail()` focus-trap placeholder, so every local run *looks* like it has a failure, and CLAUDE.md tells readers to trust the summary line, not the glyphs. The HTML reporter already badges expected failures separately. Last checked on 1.61.1. The same ask for UI mode was done in [microsoft/playwright#35582](https://github.com/microsoft/playwright/issues/35582) (closed as completed 2025-04); nothing for the list reporter. [upstream: searched, none found 2026-12-02]
   Severity: minor · Ownership: upstream · Workaround: partial — the CLAUDE.md note, which only helps people who have read it
 
 ## Upstream Opportunities
