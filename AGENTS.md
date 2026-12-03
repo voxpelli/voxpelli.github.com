@@ -45,12 +45,9 @@ execute them autonomously.
 
 ## Quality gates
 
-- `npm test` — lint + tsc + type-coverage + knip + build + smoke tests. Must
+- `npm test` — lint + tsc + type-coverage + knip + build + node tests. Must
   be green before any commit is proposed.
-- `npm run test:e2e` — the CI-gated Playwright run (desktop Chromium only).
-- `npm run e2e` — both Playwright projects (Chromium + Pixel 5 mobile). The
-  mobile project currently carries a known failure baseline (tracked in
-  beads) — expect red locally; do not "fix" unrelated mobile failures without
-  reading the baseline first.
+- `npm run test:e2e` — the CI-gated Playwright run: both projects (Chromium +
+  Pixel 5 mobile). Add `--project=chromium` for a quicker desktop-only loop.
 - Smoke tests need a production build, not a dev build: if hashed-asset
   assertions fail, run `npm run build` (DomStack ≥12.4 cleans `public/` itself).

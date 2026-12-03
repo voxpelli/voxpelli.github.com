@@ -299,7 +299,7 @@ test('code blocks are keyboard-focusable (a11y)', async () => {
   // region that can't be focused is unreachable by keyboard (WCAG 2.1.1). The
   // tabindex is injected by wrapFence() in src/markdown-it.settings.js.
   //
-  // This guard lives in node:test, not e2e, on purpose: `npm run e2e` is NOT part of
+  // This guard lives in node:test, not e2e, on purpose: `npm run test:e2e` is NOT part of
   // `npm test`, so the axe check never runs on pre-push. axe is also
   // content-dependent here — `scrollable-region-focusable` only fires when a
   // block actually overflows, so a shorter code sample could hide a regression.

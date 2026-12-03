@@ -12,8 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run check:tsc` — TypeScript type checking only
 - `npm run test:build` — node tests only (requires prior build): `node --test 'test/**/*.spec.js'`
 - `npm run test:mutations` — the mutation gate (`test/mutations.json`): applies each realistic bug, builds, and fails if any survives. Local only, ~7 minutes. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` where Playwright's browser download is unavailable
-- `npm run test:e2e` — the CI-gated Playwright run: desktop chromium ONLY (requires prior build)
-- `npm run e2e` — both Playwright projects: chromium + Pixel 5 mobile. The mobile project has been green since the 2026-12 suite restructure (3 loud `test.skip`s for hover-only checks) but is NOT run in CI, so check it locally when touching layout, the drawer or the theme toggle
+- `npm run test:e2e` — the CI-gated Playwright run, both projects: desktop chromium + Pixel 5 mobile (requires prior build). For a quick local loop, add `--project=chromium`
 - `npm run build-drafts` / `npm run dev-drafts` — production build / watch mode including `.draft.*` pages
 - `npm run check:knip` — dead-code + unused-dep detection (runs in `check`)
 
@@ -106,7 +105,7 @@ Node tests (`node:test`) live in `test/`, one file per risk: `contracts.spec.js`
 
 The built-output tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. DomStack's default clean removes everything in `public/` first, including stale draft and hashed outputs. Watch mode does not clean.
 
-E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project (green, not gated — see Build Commands above).
+E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e`, which runs both projects (the mobile one has 3 loud `test.skip`s for hover-only checks).
 
 **Mobile overflow testing**: Never trust visual inspection alone. Use `document.body.scrollWidth > document.documentElement.clientWidth` to detect horizontal overflow programmatically. Test at 375px viewport width against articles with code blocks, YouTube iframes, and the archive page.
 

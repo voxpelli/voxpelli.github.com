@@ -17,13 +17,12 @@
     "clean": "rm -rf public",
     "dev": "mkdir -p public && cp sw.js public/sw.js && domstack --watch --copy images --copy media --copy legacy",
     "dev-drafts": "mkdir -p public && cp sw.js public/sw.js && domstack --watch --drafts --copy images --copy media --copy legacy",
-    "e2e": "playwright test",
     "husky-disable": "git config --unset core.hooksPath",
     "husky-enable": "husky",
     "prepare": "husky",
     "test": "run-s check build test:build",
     "test:build": "node --test 'test/**/*.spec.js'",
-    "test:e2e": "playwright test --project=chromium",
+    "test:e2e": "playwright test",
     "test:mutations": "node tools/run-mutations.js"
   },
   "devDependencies": {

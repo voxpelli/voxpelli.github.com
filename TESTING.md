@@ -53,15 +53,14 @@ These run against `public/` served on port 3456.
 | `card-links.test.js`, `hover-capability.test.js`, `touch-targets.test.js` | Pointer behaviour: card hit areas, hover-only affordances, 44px targets |
 | `webmention-form.test.js` | A visible focus ring on the webmention form |
 
-- `npm run test:e2e` runs desktop chromium only. CI gates on it.
-- `npm run e2e` adds the Pixel 5 mobile project. It has been green since the phase-4 trims (0 failures, 3 loud skips for hover-only checks), but it is **not gated in CI**.
+`npm run test:e2e` runs both projects, desktop chromium and Pixel 5 mobile, and CI gates on it. The mobile project went from 12 failures to 0 in the 2026-12 restructure and has been gated since, so it can't drift back to red. Its 3 skips are loud and hover-only.
 
 ## Running
 
 ```sh
 npm test            # check + production build + node tests
-npm run test:e2e    # chromium e2e (needs a prior build)
-npm run e2e         # chromium + mobile
+npm run test:e2e    # chromium + mobile, as CI runs it (needs a prior build)
+npm run test:e2e -- --project=chromium   # desktop only, a quicker local loop
 npm run test:mutations [-- M31-drawer-escape …]   # mutation gate, local only, slow
 ```
 
