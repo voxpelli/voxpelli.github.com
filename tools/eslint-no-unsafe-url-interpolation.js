@@ -23,19 +23,17 @@ const ALLOWED_CALLEES = new Set([
 
 const ALLOWED_IDENTIFIERS = new Set([
   // DomStack-provided URL identifiers (build-time computed paths)
-  'pageUrl', 'mentionsUrl', 'wmEndpoint', 'canonicalUrl',
+  'mentionsUrl', 'wmEndpoint', 'canonicalUrl',
   // Map-callback params over DomStack-provided arrays (styles[], scripts[])
   'href', 'src',
   // Locally-bound to safePostUrl(...) results — convention is name carries safety:
   // `const safeX = safePostUrl(rawX)` or `const xSafe = safePostUrl(...)`.
   'safeUrl', 'safeBookmarkUrl', 'viaSafe',
-  // post.pageUrl-derived locals (DomStack-controlled filesystem path)
-  'postUrl',
 ]);
 
 const ALLOWED_MEMBER_PATHS = new Set([
   'page.path', 'page.pageUrl',
-  'post.pageUrl', 'prevPost.pageUrl', 'nextPost.pageUrl',
+  'prevPost.pageUrl', 'nextPost.pageUrl',
   'item.href',
 ]);
 

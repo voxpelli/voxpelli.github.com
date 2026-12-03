@@ -3,6 +3,7 @@
 
 import { html } from 'async-htm-to-string';
 
+import { safePostUrl } from './safe-url.js';
 import { parseDateSafe } from './utils.js';
 
 /**
@@ -26,7 +27,7 @@ export function PostFooter ({ authorName, compact, nonenglish, post }) {
     return html`
       <footer lang=${nonenglish ? 'en' : false}>
         <relative-time><time class="dt-published" datetime=${isoDate}>
-          <a class="u-url u-uid" href=${pageUrl}>${longDate}</a>
+          <a class="u-url u-uid" href=${safePostUrl(pageUrl)}>${longDate}</a>
         </time></relative-time>
       </footer>
     `;
@@ -35,7 +36,7 @@ export function PostFooter ({ authorName, compact, nonenglish, post }) {
   return html`
     <footer lang=${nonenglish ? 'en' : false}>
         <relative-time><time class="dt-published" datetime=${isoDate}>
-          <a class="u-url u-uid" href=${pageUrl}>${longDate}</a>
+          <a class="u-url u-uid" href=${safePostUrl(pageUrl)}>${longDate}</a>
         </time></relative-time>${' '}by${' '}<a class="p-author h-card" href="/"><img class="u-photo" src="/avatar.jpg" alt="" width="20" height="20" />${' '}${authorName}</a>
       </footer>
   `;

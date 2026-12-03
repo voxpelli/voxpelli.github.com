@@ -334,5 +334,95 @@
     "suites": [
       "node"
     ]
+  },
+  {
+    "id": "S01-card-title-url",
+    "description": "article card title link is not sanitised",
+    "file": "src/lib/render-post.js",
+    "from": "href=${safePostUrl(postUrl)}>${post.title",
+    "to": "href=${postUrl}>${post.title",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S02-footer-permalink",
+    "description": "article footer permalink is not sanitised",
+    "file": "src/lib/render-post-footer.js",
+    "from": "href=${safePostUrl(pageUrl)}>${longDate}</a>\n        </time></relative-time>${' '}by",
+    "to": "href=${pageUrl}>${longDate}</a>\n        </time></relative-time>${' '}by",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S03-bookmark-of",
+    "description": "bookmark card source link is not sanitised",
+    "file": "src/lib/render-post.js",
+    "from": "bookmarkUrl ? safePostUrl(bookmarkUrl) : ''",
+    "to": "bookmarkUrl || ''",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S04-bookmark-permalink",
+    "description": "bookmark card permalink is not sanitised",
+    "file": "src/lib/render-post.js",
+    "from": "const safeUrl = safePostUrl(postUrl);",
+    "to": "const safeUrl = postUrl;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S05-like-permalink",
+    "description": "compact like permalink is not sanitised",
+    "file": "src/lib/render-post-like.js",
+    "from": "href=${safePostUrl(pageUrl)}>${shortDate}",
+    "to": "href=${pageUrl}>${shortDate}",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S06-til-via",
+    "description": "TIL via link is not sanitised",
+    "file": "src/lib/render-til.js",
+    "from": "via ? safePostUrl(via) : ''",
+    "to": "via || ''",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S07-til-permalink",
+    "description": "TIL card permalink is not sanitised",
+    "file": "src/lib/render-til.js",
+    "from": "const safeUrl = safePostUrl(postUrl);",
+    "to": "const safeUrl = postUrl;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S08-root-lang",
+    "description": "page lang attribute is not escaped",
+    "file": "src/root.layout.js",
+    "from": "<html lang=\"${escapeXml(lang)}\"",
+    "to": "<html lang=\"${lang}\"",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S09-tag-index-text",
+    "description": "tag index link text is not escaped",
+    "file": "src/tags.template.js",
+    "from": "${escapeXml(tag)} <span>",
+    "to": "${tag} <span>",
+    "suites": [
+      "node"
+    ]
   }
 ]

@@ -114,7 +114,7 @@ export function renderPost ({ authorName, container, content, excerpt, post, sit
             <relative-time><time class="dt-published" datetime=${isoDate}>${isoDateShort}</time></relative-time>
             ${wordCount > 0 ? html`<span class="badge">${readTime} MIN READ</span>` : ''}
           </div>
-          <h3 class="post-title p-name"><a lang=${lang} class="u-url u-uid" href=${postUrl}>${post.title || ''}</a></h3>
+          <h3 class="post-title p-name"><a lang=${lang} class="u-url u-uid" href=${safePostUrl(postUrl)}>${post.title || ''}</a></h3>
           ${rawHtml(excerptHtml)}
         </${tag}>
     `);
