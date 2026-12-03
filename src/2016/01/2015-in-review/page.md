@@ -9,11 +9,11 @@ tags:
 
 A new year has come and it’s time to say good bye to an eventful year by taking a look back at it.
 
-### tl;dr
+## tl;dr
 
 The year started out at Bloglovin, but I later left and now I freelance. Throughout I built some cool stuff for both Bloglovin (push, better images, smarter feed) and the IndieWeb (publishing to Jekyll blogs from eg. iOS etc) and now I’m all occupied building cool stuff as a freelancer.
 
-### Startup
+## Startup
 
 2015 started out in the startup world. When it entered the scene I was still part of [Bloglovin](http://www.bloglovin.com/) and we were getting ready to launch a lot of the stuff me and my closest colleagues had been working on.
 
@@ -27,7 +27,7 @@ When winter then turned spring and the summer started to approaching two other p
 
 As summer arrived we all in the Skåne team of Bloglovin decided it was time to move on. For me Bloglovin wanted to move in a different direction than I did. After first having moved to a new apartment I followed the example of [Simon](http://simonljungberg.se/) and decided to freelance (Simon later got the awesome opportunity to join [Filibaba](http://www.filibaba.com/) where he now produces amazing apps with vegetarian recipes, while [Hugo](http://hugowetterberg.github.io/) on the other hand went on to [HD-Sydsvenskan](http://hdsydsvenskan.se/) where he apparently is also creating some rather amazing, although less visible, things).
 
-### IndieWeb
+## IndieWeb
 
 So I left Bloglovin at the end of June and entered a few months of vacation/”funemployment” (following the example of the excellent [Chris Messina](https://medium.com/@chrismessina/funemployed-153b2e691a4e#.kytskxorc)) while waiting for the Swedish business world to get back from vacation – and what better way to spend a ”funemployment” than to read books in the sun and code IndieWeb in the dark?
 
@@ -64,7 +64,7 @@ In other IndieWeb news during the year: Not only did I focus on  the new Micropu
 * Not yet released, but added a full [Salmentions](http://indiewebcamp.com/Salmentions) flow that receives comments from downstream, presents them and repings them upstream. As part of this I yet again discovered the amazingness of Postgres by [recursively fetching](https://github.com/voxpelli/webpage-webmentions/blob/05012a5f400a98aa2c8e3079ccbebec84d6f080c/lib/classes/entries.js#L284) an infinitely deep comment tree through the use of [_”WITH RECURSIVE”_](http://www.postgresql.org/docs/8.4/static/queries-with.html). Also as part of this feature extended and moved the parsing mechanism to an [extendable fork](https://github.com/voxpelli/metadataparser/) of the Bloglovin [Metadataparser](https://github.com/bloglovin/metadataparser) module that I created previously in the year and extended it with Microformats parsing for this project. The current Salmentions implementation is a bit too optimistic though, it repings upstream no matter if a comment has changed or not which can probably even result in infinite repingings – so some kind of check whether a post has been updated or not, perhaps even a pessimistic such, remains before launch and is being tracked in [#21](https://github.com/voxpelli/webpage-webmentions/issues/21).
 * and throughout the year did bug fixes and improvements to the underlying system
 
-### Freelancing
+## Freelancing
 
 Bloglovin and IndieWeb aside, after the funemployment of the summer the projects started to arrive in the autumn and now I’ve got plenty to do with lots of freelancing projects of a very varying nature and am gaining new experiences by the day and evaluating, planning and thinking about the upcoming year and what shape and in what direction I will take my freelancing then.
 
@@ -74,7 +74,7 @@ As for this year it will start out by rejoining some former colleagues on an int
 
 That’s 2015. Quite a lot happened there. And this is 2016. And even more will happen here. But to end things – here’s a full list of the open source projects of mine that I’ve created or updated during the year:
 
-### A list of all new projects 2015
+## A list of all new projects 2015
 
 * [Metadataparser](https://github.com/bloglovin/metadataparser) – Node.js module, Bloglovin-related of which I currently have a [personal fork](https://github.com/voxpelli/metadataparser/)
 * [Promised Retry](https://github.com/voxpelli/node-promised-retry) – Node.js module
@@ -85,7 +85,7 @@ That’s 2015. Quite a lot happened there. And this is 2016. And even more will 
 * [GitHub Publish](https://github.com/voxpelli/node-github-publish) – Node.js module
 * and some other projects that I have yet to polish some more on as well as eg. the above mentioned workflows for Workflow.app and Editorial.app that isn’t really standalone projects of their own
 
-### A list of updated projects 2015
+## A list of updated projects 2015
 
 * [Lintlovin](https://github.com/voxpelli/lintlovin) – Node.js module, a personal fork of mine which is upgraded to eg. use ESLint
 * [A WebMention Endpoint](https://webmention.herokuapp.com/) – hosted service written in Node.js

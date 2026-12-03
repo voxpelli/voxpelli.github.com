@@ -10,13 +10,13 @@ tags:
 
 2016 is in full swing and it's long overdue to take a look back at the past year and what happened then. This is **part two of four** in a series of posts about 2015.
 
-### The summer
+## The summer
 
 For the remainder of the summer, after I had [left Bloglovin](/2016/03/my-2015-in-startup/), I decided to take a long vacation, or as Chris Messina puts it: a ”[funemployment](https://medium.com/@chrismessina/funemployed-153b2e691a4e#.kytskxorc)”. Reading books in the sun during the day and coding IndieWeb in the nights.
 
 Lots of interesting IndieWeb experiments therefore happened during the summer, that  pushed me closer to being able to have a more complete IndieWeb experience at this site.
 
-### Micropub – the missing piece
+## Micropub – the missing piece
 
 First and largest of those experiments was my decision to finally tackle the main challenge I have had in participating in the Indieweb: The fact that this blog is a [static](https://github.com/voxpelli/voxpelli.github.com) [Jekyll](http://jekyllrb.com/) based [GitHub Pages](https://pages.github.com/) site.
 
@@ -32,7 +32,7 @@ My [Jekyll theme](https://github.com/voxpelli/voxpelli.github.com) also got exte
 
 I've yet to polish the glue that binds the three modules into a service and the Jekyll templates that renders the posts. When I have they will be released as their own projects as well.
 
-### iOS – the dogfeeding
+## iOS – the dogfeeding
 
 With the publishing working I went on to look for useful ways of using it. Since I had been intrigued by the [Instapaper annotations flow](https://www.macstories.net/ios/instapaper-launches-notes-bringing-annotations-to-articles/) that [Federico](https://twitter.com/viticci) of [MacStories](https://www.macstories.net/) had described for the [Editorial app](http://omz-software.com/editorial/) in [some articles](https://www.macstories.net/reviews/editorial-1-2-brings-powerful-new-text-editing-features-more-ios-automation/) I couldn’t resist trying to adapt it to my new Micropub endpoint so that I could start publishing my own annotations in an IndieWeb [selfdogfeeding](https://indiewebcamp.com/selfdogfood) way.
 
@@ -52,11 +52,11 @@ I also created a [Workflow.app workflow](https://workflow.is/workflows/0f7b503f1
 
 So – from at the start of the summer not being able to programmatically publish anything to my blog I could at the end of the summer both publish posts with images and video and publish posts from iOS. I could even reply to posts from within a browser. That’s pretty cool. Happy that I had time to finally overcome the obstacle and imagining that it can open up some new possibilities going forward.
 
-### My blog – nearly IndieWeb ready
+## My blog – nearly IndieWeb ready
 
 With Micropub support done my blog now nearly supports all the most important aspects of an IndieWeb:ish site. All that's missing before I feel that I can say that it is fully IndieWeb ready is automatic WebMention _sending_. That has proved a bit problematic for static sites as there’s often a delay between publishing something and it being published, as the site has to be built. One therefore has to wait with the Webmention pinging until one knows that the update has actually been published., which requires some special mechanisms. I have some ideas for that as well and some tools have also started to emerge within the IndieWeb community so I hope that in 2016 I will have that little last piece of the puzzle solved.
 
-### Webmentions – a status update
+## Webmentions – a status update
 
 Micropub wasn't the only IndieWeb project I worked on in 2015. I of course also worked on my [Webmentions project](http://webmention.herokuapp.com/) which for long has been my main IndieWeb project.
 
@@ -73,7 +73,7 @@ In 2015 I released a bunch of new features and tweaks to my Webmention project, 
 
 All changes in my Webmention project in 2015 can be found in its [changelog](https://github.com/voxpelli/webpage-webmentions#changelog) and one can also [subscribe to releases](https://github.com/voxpelli/webpage-webmentions/releases.atom) to get notified about changes as they are released.
 
-### The future
+## The future
 
 In 2016 I plan to wrap up my Micropub setup and release all of the code related to it as reusable compontents. I also hope to finalize Salmentions support in my Webmention project and to get my blog to actually start sending Webmentions itself so that the full circle of Reply -> Notification -> Reply starts to work for me.
 
@@ -81,6 +81,6 @@ In the nearest future I will do a presentation on the future of the social web i
 
 I also hope to be able to attend some of the IndieWebCamps that are coming up, such as the [Nuremburg](https://indiewebcamp.com/2016/Nuremberg) and [Düsseldorf](https://indiewebcamp.com/2016/Germany) ones.
 
-### Next part
+## Next part
 
 I'll soon publish the remaining parts of this serious of four posts about my 2015.

@@ -10,7 +10,7 @@ tags:
 
 2016 is in full swing and it's long overdue to take a look back at the past year and what happened then. This is part two of four in a series of posts about 2015.
 
-### The start
+## The start
 
 Bloglovin and IndieWeb aside, after the funemployment of the summer the projects started to arrive in the autumn and now I’ve got plenty to do with lots of freelancing projects of a very varying nature and am gaining new experiences by the day and evaluating, planning and thinking about the upcoming year and what shape and in what direction I will take my freelancing then.
 
