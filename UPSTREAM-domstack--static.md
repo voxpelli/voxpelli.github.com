@@ -7,6 +7,9 @@ its `@domstack/sync` watch/serve layer. Last verified against **12.4.1**
 - **A prefix-preserving `--copy` mode** (2026-07-16, narrowed 2026-12-03) — `--copy images` copies the *contents* of `images/` into the destination (`images/2015-03-15/x.gif` → `public/2015-03-15/x.gif`). On a migration that silently 404'd every historical `/images/` and `/media/` URL while the build stayed green. **12.4.1 documents the behaviour** in the assets docs ("the top-level directory name is **not** preserved"), which was half the ask; an opt-in prefix-preserving form (e.g. `--copy images:images`) is still not offered. [upstream: searched, none found 2026-12-02]
   Ownership: shared · Workaround: full — double-nest (`images/images/`, `images/badges/`); the `legacy/` copy root relies on the flattening; smoke fences walk every built page for dead `/images/` + `/media/` URLs
 
+- **Expose the URLs of assets a bundle emits, so a layout can preload them** (2026-12-03) — Fonts are now self-hosted (`@fontsource` imported from `global.css`). esbuild's `file` loader emits them with content hashes (`newsreader-latin-400-normal-IALEXUIR.woff2`), but DomStack's output map only keys entry points (page and global CSS/JS, layouts, workers). A layout therefore can't write `<link rel="preload" as="font" href=…>` for the body font, and the preload the Bunny-hosted version had was dropped. Ask: pass emitted, non-entry outputs (or the metafile) to layouts, e.g. alongside `styles` and `scripts`. [upstream: searched, none found 2026-12-03]
+  Ownership: shared · Workaround: partial — no preload; `font-display: swap` shows fallback text a little longer on first load
+
 ## Bugs
 
 - **Every `--copy` directory's basename is also ignored at any depth in `src/`** (2026-12-02) [minor, latent] — [bcomnes/domstack#366](https://github.com/bcomnes/domstack/issues/366) (open; unchanged in 12.4.1). With `--copy images --copy media --copy legacy`, a future `src/**/images/`, `src/**/media/` or `src/**/legacy/` directory would be silently skipped. **Not hit today:** `src/` has no such directory. Watching only.
@@ -19,6 +22,9 @@ its `@domstack/sync` watch/serve layer. Last verified against **12.4.1**
 
 - **`queryPages`: let the tie-break follow `order`, or accept a comparator** (2026-12-03) — `sortBy` ties always break on `sourceId` *ascending*, even with `order: 'desc'`. A newest-first listing of two posts with the same date therefore comes out in the opposite order to Jekyll's (date, then path, reversed). This site has one such pair (`2016/01/2015-in-review` and `2016/01/my-2015-in-freelance`, both 2016-01-03T10:00Z), and their order is in the live feeds. Ask: apply `order` to the `sourceId` tie-break too, or take a `compare (a, b)` option for multi-key sorts. [upstream: searched, none found 2026-12-03]
   Ownership: shared · Workaround: full — `src/lib/posts.js` uses `queryPages` for selection only and sorts with its own date-then-path comparator; `test/units.spec.js` pins the order (mutation M39)
+
+- **Native service worker and manifest hooks could replace our `sw.js` plumbing** (2026-12-03) — DomStack 12 builds one `service-worker.{js,ts}` from `src/` to a stable `/service-worker.js`, through the project's esbuild settings. Its manifest hooks provide a version (`DOMSTACK_MANIFEST_VERSION`) and a list of build outputs. That could replace the `sed` substitution of `__BUILD_VERSION__` in `package.json` and the regex in `sw.js` that scrapes the homepage HTML for hashed bundles to precache. Constraint: `/sw.js` is live (HTTP 200 today), is in `test/contracts/url-inventory.txt`, and existing visitors' registrations point at it, so `/sw.js` would have to stay as a shim that hands over to the new worker. Follow-up, not urgent.
+  Source: sw.js, package.json `build` script · Ownership: us
 
 ## Resolved
 
