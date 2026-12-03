@@ -4,9 +4,8 @@
     "types": ["node"],
     "noPropertyAccessFromIndexSignature": false,
     // Override inherited skipLibCheck:false (@voxpelli/tsconfig). Keep this true
-    // for eslint-plugin-package-json@0.91.2's broken declarations and for
-    // @domstack/sync@0.1.0, whose .d.ts imports `ws` without depending on
-    // @types/ws (see UPSTREAM-domstack--static.md).
+    // for eslint-plugin-package-json@0.91.2's broken declarations — the only
+    // remaining offender since @domstack/static 12.4.1 / @domstack/sync 0.1.1.
     "skipLibCheck": true
   },
   "files": ["eslint.config.js"],

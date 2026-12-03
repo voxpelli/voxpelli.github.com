@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@domstack/static": "^12.4.0",
+    "@domstack/static": "^12.4.1",
     "@playwright/test": "^1.65.2",
     "@types/estree": "^1.0.11",
     "@types/node": "^24.19.4",
@@ -46,5 +46,13 @@
   "dependencies": {
     "@voxpelli/typed-utils": "^5.0.0",
     "async-htm-to-string": "^5.0.2"
+  },
+  "overrides": {
+    "js-beautify": {
+      "glob": "^14.0.7"
+    },
+    "editorconfig": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
