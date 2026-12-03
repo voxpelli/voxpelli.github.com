@@ -9,7 +9,8 @@ verified against **25.1.0** on 2026-12-02. Self-serve: no third party to wait on
 
 ## Bugs
 
-_No entries yet._
+- **Bundles `eslint-plugin-package-json@^0.91`, whose declarations fail `tsc`** (2026-12-03) [minor] — 0.91.2's `lib/createRule.d.mts` has 3 TS2430 errors (`PackageJsonAst` incorrectly extends ESTree `Program`; `PackageJsonRuleContext` vs `RuleContext`), so this repo keeps `skipLibCheck: true` — and since DomStack 12.4.1 that plugin is the *only* reason. **Already fixed upstream:** 1.14.0 type-checks clean with `skipLibCheck: false` (verified in a scratch consumer). The bump is in flight twice: Renovate's [#500](https://github.com/voxpelli/eslint-config/pull/500) (`^1.14.0`, open since 2026-08) and [#510](https://github.com/voxpelli/eslint-config/pull/510)'s branch, which also takes `^1.14.0` alongside ESLint 10. Once 26.0.0 ships, drop `skipLibCheck` from `tsconfig.json`.
+  Severity: minor · Ownership: us (our own package) · Workaround: full — `skipLibCheck: true` in `tsconfig.json`
 
 ## Upstream Opportunities
 
