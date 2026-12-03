@@ -48,11 +48,14 @@
     "async-htm-to-string": "^5.0.2"
   },
   "overrides": {
-    "js-beautify": {
-      "glob": "^14.0.7"
+    "@voxpelli/eslint-config": {
+      "eslint-plugin-package-json": "^1.14.0"
     },
     "editorconfig": {
       "minimatch": "^11.0.10"
+    },
+    "js-beautify": {
+      "glob": "^14.0.7"
     }
   }
 }

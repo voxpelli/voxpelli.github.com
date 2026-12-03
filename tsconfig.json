@@ -2,13 +2,7 @@
   "extends": "@voxpelli/tsconfig/node24.json",
   "compilerOptions": {
     "types": ["node"],
-    "noPropertyAccessFromIndexSignature": false,
-    // Override inherited skipLibCheck:false (@voxpelli/tsconfig). Keep this true
-    // for eslint-plugin-package-json@0.91.2's broken declarations — the only
-    // remaining offender since @domstack/static 12.4.1 / @domstack/sync 0.1.1.
-    // Fixed in its 1.14.0, which arrives with @voxpelli/eslint-config 26
-    // (voxpelli/eslint-config#500/#510): then delete this override.
-    "skipLibCheck": true
+    "noPropertyAccessFromIndexSignature": false
   },
   "files": ["eslint.config.js"],
   "include": [

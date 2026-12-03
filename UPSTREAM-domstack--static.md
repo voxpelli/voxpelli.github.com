@@ -45,7 +45,7 @@ The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239,
 | — | Stale template outputs in watch mode | Fixed upstream in 12.4.1 (`f0c6e97`); not re-tested here | Restarting dev after removing a tag should no longer be needed |
 | — | Stale `pretty@2` dependency | Fixed in 12.4.1: `js-beautify@^2.0.3` directly (`5c46c38`); built HTML byte-identical | See the js-beautify advisory bug above |
 | — | HTML frontmatter not stripped | **Declined, documented** in 12.4.1: "html pages do not support YAML frontmatter" (editor/highlighter support) | `page.vars.js` beside `page.html`, permanently |
-| — | `@domstack/sync` `.d.ts` imports `ws` without `@types/ws` | Fixed in `@domstack/sync` 0.1.1, required by 12.4.1 (`c9adf60`); a `skipLibCheck: false` consumer passes | `skipLibCheck` stays only for eslint-plugin-package-json |
+| — | `@domstack/sync` `.d.ts` imports `ws` without `@types/ws` | Fixed in `@domstack/sync` 0.1.1, required by 12.4.1 (`c9adf60`); a `skipLibCheck: false` consumer passes | `skipLibCheck` removed entirely (the last offender, eslint-plugin-package-json, is overridden to 1.14) |
 | — | Shared post-collection helper | Shipped in 12.4.1 as `queryPages` (`0585676`) | Not adopted yet — see Opportunities |
 
 ## Trend Reviews
