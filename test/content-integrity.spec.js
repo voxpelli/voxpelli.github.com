@@ -11,6 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import {
   access, glob, readdir, readFile,
 } from 'node:fs/promises';
@@ -25,6 +26,25 @@ test('homepage has h-feed and DomStack assets', async () => {
   assert.match(html, /global-[A-Z0-9]+\.css/i);
   assert.match(html, /global\.client-[A-Z0-9]+\.js/i);
   assert.doesNotMatch(html, /\[object Object\]/, 'homepage must not contain stringified objects');
+});
+
+test('the service worker runtime-caches every bundle the homepage loads, and nothing unhashed', async () => {
+  // sw.js caches only content-hashed bundles at runtime: an unhashed one
+  // (`npm run dev`'s /global.css) would pin a stale stylesheet. If esbuild's
+  // hash format ever drifts from the worker's pattern, offline pages go
+  // unstyled with every test still green — so check the real build's URLs.
+  const context = vm.createContext({ self: { addEventListener () {} } });
+  vm.runInContext(await readFile('public/sw.js', 'utf8'), context);
+  const { isHashedAsset } = /** @type {{ isHashedAsset: (url: URL) => boolean }} */ (context);
+  const html = await readFile('public/index.html', 'utf8');
+  const bundles = [...html.matchAll(/(?:href|src)="(\/global[^"]*\.(?:css|js))"/g)].map(m => m[1] || '');
+  assert.ok(bundles.length >= 2, `expected the CSS and JS bundles on the homepage, got ${bundles.join(', ')}`);
+  for (const bundle of bundles) {
+    assert.ok(isHashedAsset(new URL(bundle, globalVars.siteUrl)), `${bundle} would not be cached for offline use`);
+  }
+  for (const unhashed of ['/global.css', '/global.client.js', '/about/', '/avatar.jpg']) {
+    assert.equal(isHashedAsset(new URL(unhashed, globalVars.siteUrl)), false, `${unhashed} must not be runtime-cached`);
+  }
 });
 
 test('every /images/ and /media/ URL in built pages resolves to a built file', async () => {
