@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build Commands
 
-- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Stop it before `npm run build` — a build cannot hand off to this watcher because both pass `--copy` (see UPSTREAM-domstack--static.md)
+- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Since DomStack 12.4.1, `npm run build` while dev runs **hands off to the watcher** (same `--copy` flags) instead of building: `public/` then holds the *dev* output (unhashed assets), so smoke tests fail. Stop dev before `npm run build` / `npm test`, or pass `--replace-watch` to stop it for you
 - `npm run build` — clean production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it)
 - `npm test` — full pipeline: `check` + build + smoke tests (also runs on pre-push via husky)
 - `npm run check` — every `check:*` in parallel: lint, tsc, tsc-browser, type-coverage, knip (no build)
