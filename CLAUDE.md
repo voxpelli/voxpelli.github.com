@@ -113,13 +113,13 @@ E2E tests in `e2e/smoke.test.js` use Playwright (`@playwright/test`). They run a
 
 **Playwright prints `✘` for `test.fail()` expected-failures but counts them as passed** — read the summary line, not the glyphs. `e2e/drawer-focus.test.js` has three (the drawer has no focus trap yet).
 
-## Deployment (hosting target undecided)
+## Deployment (GitHub Pages — decided 2026-12-03)
 
-- **Today voxpelli.com is served by Netlify** (`server: Netlify`), and that content was last built in **2019** from the Jekyll `master` (its feeds' `<updated>` is 2019-11-13; the 2023 "Delete CNAME" commit never produced a build). Netlify is not building `master`, so merging this migration does not by itself change the live site. Verified 2026-12-02.
-- **Where the new build will be served is the owner's open decision**: GitHub Pages (move DNS, keep `gh-pages.yml`'s deploy job) or Netlify (add a `netlify.toml`, drop the Pages deploy job). Do not change DNS, Pages settings or the deploy job until that is decided.
-- `gh-pages.yml` currently deploys via `actions/deploy-pages` on push to `master`, and its post-deploy step fails if `page_url` is not `https://voxpelli.com` — so until DNS points at Pages, a master run would deploy to `*.github.io` and fail that check. That is expected, not a site outage.
-- If Pages is chosen: the custom domain lives in **Settings → Pages** (no `CNAME` file with artifact deploys) and the source must be "GitHub Actions".
-- A push to `master` may become a production deploy. Never push without an explicit go-ahead.
+- **The site will be served by GitHub Pages**, deployed by `gh-pages.yml` (`actions/deploy-pages`) on push to `master`, after the `build` and `e2e` jobs pass. Pages source must be **"GitHub Actions"**; the custom domain lives in **Settings → Pages** (no `CNAME` file with artifact deploys).
+- **Until the DNS cutover**, voxpelli.com is still the Netlify-served Jekyll build from 2019 (Netlify does not build `master`). Merging does not change the live site; the first `master` deploy lands on `*.github.io` and its post-deploy domain check fails until the custom domain is set. That red run is expected, not an outage.
+- **Cutover (owner):** verify the domain (TXT `_github-pages-challenge-voxpelli`, keep it), set source + custom domain, point the apex A/AAAA records at GitHub's Pages IPs, then Enforce HTTPS. Full steps and rollback: the PR #32 description. The site sends HSTS, so do the DNS flip at a quiet hour; rollback is restoring the Netlify A record `104.198.14.52`.
+- **After cutover:** the deploy job fails loudly if `page_url` is not `https://voxpelli.com`, so a lost domain setting cannot ship silently.
+- A push to `master` is a production deploy. Never push without an explicit go-ahead.
 
 ## Design Context
 
