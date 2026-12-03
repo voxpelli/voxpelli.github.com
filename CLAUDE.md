@@ -97,11 +97,13 @@ DomStack (`@domstack/static` v12) static site generator with convention-based fi
 
 ### Testing
 
+**Public contracts — `test/contracts.spec.js`.** The irreversible things: feed identities (every entry `<id>`/`<updated>`, feed `<id>`/`<title>`) pinned to a ledger captured from the live Jekyll feeds *before* cutover (`test/contracts/feed-identities.json`), every URL the Jekyll site served (`test/contracts/url-inventory.txt`), and the service-worker version being substituted. Both ledgers are **append-only**: never regenerate them from the build (that would bless whatever the build broke). A legitimate change — a post gaining `updated:`, a URL deliberately dropped — is a hand edit in the same commit, so it is a reviewed diff.
+
 Smoke tests in `test/smoke.spec.js` use `node:test`. They read build output from `public/` and validate: homepage structure, Atom feed content, webmention forms, redirects, sitemap, service worker, and absence of defunct services.
 
 Smoke tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. DomStack's default clean removes everything in `public/` first, including stale draft and hashed outputs. Watch mode does not clean.
 
-E2E tests in `e2e/smoke.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project, which has a known red baseline (see Build Commands above). A real mobile regression must be judged against that baseline SET, not against "is anything red".
+E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project, which has a known red baseline (see Build Commands above). A real mobile regression must be judged against that baseline SET, not against "is anything red".
 
 **Mobile overflow testing**: Never trust visual inspection alone. Use `document.body.scrollWidth > document.documentElement.clientWidth` to detect horizontal overflow programmatically. Test at 375px viewport width against articles with code blocks, YouTube iframes, and the archive page.
 
