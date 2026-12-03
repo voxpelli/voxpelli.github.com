@@ -36,7 +36,7 @@ The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239,
 | 11 | Native redirects | Docs only, #253 | `src/redirects.template.js` |
 | 12 | `pageUrl` in layouts | Fixed, #250 (`PageInfo.url`) | Layouts prefer `page.url`; `vars.pageUrl` fallback only for template-made pages |
 | 14 | async-htm-to-string as a template option | Docs only, #247 (v12 default is `fragtml`) | Manual imports, permanently |
-| 15 | v11 `.d.ts` broken under `skipLibCheck: false` | Fixed in 12.0.1, #300 — then regressed via `@domstack/sync`, see Bugs | `skipLibCheck: true` |
+| 15 | v11 `.d.ts` broken under `skipLibCheck: false` | Fixed in 12.0.1, #300 — regressed via `@domstack/sync` 0.1.0, fixed again in 0.1.1 (row below) | `skipLibCheck: true` |
 | — | highlight.js output lacks theme CSS | Fixed in v12 defaults | Site keeps its own AA palette |
 | — | One-shot builds leave stale output | Fixed in 12.4.0 (default `clean`) | `npm run clean &&` dropped from builds |
 | — | `--copy` flattening undocumented | Documented in 12.4.1 (assets docs) | Prefix-preserving mode still open above |
@@ -54,7 +54,7 @@ The 2026 proposal batch (drafts `domstack-issues/01–15`, trackers #227–#239,
 
 - **12.4.1 landed seven of our open asks in one release** (commits 2026-12-02): watcher hand-off with matching flags, `pretty` → `js-beautify`, stale watch outputs, `--copy` docs, `fingerprint` export, HTML-frontmatter rationale, `queryPages`, and clean `@domstack/sync` declarations.
 - **Adopted:** the upgrade (built site byte-identical), the public `fingerprint` import, the narrowed `skipLibCheck` note, scoped `overrides` for js-beautify's advisories.
-- **Still open:** prefix-preserving `--copy`, #366.
+- **Still open:** prefix-preserving `--copy`, #366. Confirmed from a clone of bcomnes/domstack: 13 commits in `v12.4.0..v12.4.1`, nothing unreleased on main, nothing touching #366.
 - **Next review trigger:** the next `@domstack/static` or `@domstack/sync` release.
 
 ### Review — 2026-12-02 (v12.4.0)

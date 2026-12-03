@@ -1917,6 +1917,13 @@ pre code.hljs { background: var(--hl-bg); border-radius: var(--rounded-control);
   z-index: 2;
 }
 
+/* Bookmark cards link their date to the note (the title goes to the source).
+   Keep it reading as metadata — the footer's muted ink, like the plain dates
+   on other cards — rather than taking the link colour. */
+.til-card--bookmark .til-card-meta a.u-url {
+  color: inherit;
+}
+
 /* Footer row: read-more (left) + right-aligned meta rail (date + topic +
    domain + tags). When no read-more (excerpt didn't truncate), meta
    auto-pushes right via margin-left:auto; with read-more, read-more sits
