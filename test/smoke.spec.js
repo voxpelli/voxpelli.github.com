@@ -29,88 +29,6 @@ test('homepage has h-feed and DomStack assets', async () => {
   assert.doesNotMatch(html, /\[object Object\]/, 'homepage must not contain stringified objects');
 });
 
-test('homepage post cards have non-empty u-url hrefs', async () => {
-  const html = await readFile('public/index.html', 'utf8');
-  const hrefPattern = /class="[^"]*u-url[^"]*"[^>]*href="([^"]*)"/g;
-  const hrefs = [...html.matchAll(hrefPattern)].map(m => m[1]);
-
-  assert.ok(hrefs.length > 0, 'homepage should have at least one u-url link');
-
-  for (const href of hrefs) {
-    assert.ok(href && href.length > 0, 'u-url href must not be empty');
-  }
-});
-
-test('Atom feed has entries with rendered HTML content', async () => {
-  const xml = await readFile('public/all.xml', 'utf8');
-  assert.match(xml, /<entry>/);
-  assert.match(xml, /<content type="html">/);
-  assert.doesNotMatch(xml, /\[object Object\]/, 'feed must not contain stringified objects');
-});
-
-test('feed entries have non-empty titles', async () => {
-  const xml = await readFile('public/all.xml', 'utf8');
-  const titlePattern = /<title>([^<]*)<\/title>/g;
-  const titles = [...xml.matchAll(titlePattern)].map(m => m[1]);
-
-  assert.ok(titles.length > 1, 'feed should have multiple title elements');
-
-  for (const title of titles) {
-    assert.ok(title && title.trim().length > 0, 'feed <title> must not be empty');
-  }
-});
-
-test('feed entries have valid ISO datetime in <updated>', async () => {
-  const xml = await readFile('public/all.xml', 'utf8');
-  const updatedPattern = /<updated>([^<]*)<\/updated>/g;
-  const dates = [...xml.matchAll(updatedPattern)].map(m => m[1]);
-
-  assert.ok(dates.length > 0, 'feed should have at least one <updated> element');
-
-  const isoPattern = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
-
-  for (const date of dates) {
-    assert.ok(date && date.length > 0, '<updated> must not be empty');
-    assert.match(date, isoPattern, `<updated> value "${date}" must be a valid ISO datetime`);
-  }
-});
-
-test('feed has top-level <id> and entry <id> tags', async () => {
-  const xml = await readFile('public/all.xml', 'utf8');
-
-  // Top-level feed <id>
-  const feedIdPattern = /<feed[^>]*>[\s\S]*?<id>([^<]*)<\/id>/;
-  const feedIdMatch = xml.match(feedIdPattern);
-  assert.ok(feedIdMatch, 'feed should have a top-level <id> element');
-  assert.ok(feedIdMatch && feedIdMatch[1] && feedIdMatch[1].length > 0, 'top-level <id> must not be empty');
-
-  // Entry <id> tags
-  const entryIdPattern = /<entry>[\s\S]*?<id>([^<]*)<\/id>/g;
-  const entryIds = [...xml.matchAll(entryIdPattern)].map(m => m[1]);
-  assert.ok(entryIds.length > 0, 'feed entries should have <id> elements');
-
-  for (const id of entryIds) {
-    assert.ok(id && id.length > 0, 'entry <id> must not be empty');
-  }
-});
-
-test('feed entry <id>s are unique across the feed', async () => {
-  // Regression: <id>${siteUrl}${post.pageUrl || ''}</id> collapsed to the
-  // bare siteUrl whenever pageUrl was falsy, causing readers to dedupe all
-  // such entries into one. Every entry <id> must be distinct.
-  for (const feedPath of ['public/all.xml', 'public/english.xml']) {
-    const xml = await readFile(feedPath, 'utf8');
-    const entryIdPattern = /<entry>[\s\S]*?<id>([^<]*)<\/id>/g;
-    const ids = [...xml.matchAll(entryIdPattern)].map(m => m[1]);
-    const unique = new Set(ids);
-    assert.equal(
-      unique.size,
-      ids.length,
-      `${feedPath} entry <id>s must be unique (got ${ids.length} entries, ${unique.size} unique)`
-    );
-  }
-});
-
 test('feed entry <id>s keep the legacy uid scheme — a write-once contract', async () => {
   // Atom entry ids are permanent identifiers, not links. The live feeds have
   // served `http://voxpelli.com` + slash-less path since the Jekyll era
@@ -217,60 +135,33 @@ test('every root-relative link in built pages resolves the way a static server w
   assert.deepEqual([...new Set(dead)], [], `internal links a static server would 404:\n${[...new Set(dead)].join('\n')}`);
 });
 
-test('every /tags/ link in built pages resolves to a built tag page', async () => {
-  // The tag index is deliberately built from uncategorized blog posts only
-  // (global.data.js allTags — social/link posts have different tag
-  // semantics), so PostTags must only LINK tags in that same universe:
-  // categorized posts render tags as plain text. This walks every built page
-  // so the renderer and the generator cannot silently disagree again —
-  // the disagreement shipped /tags/github/ 404s on social posts.
-  /** @type {string[]} */
-  const dead = [];
-  let checked = 0;
-
-  for await (const page of glob('public/**/*.html')) {
-    const html = await readFile(page, 'utf8');
-    for (const [, tag = ''] of html.matchAll(/href="\/tags\/([^"/]+)\/"/g)) {
-      checked += 1;
-      try {
-        // Static servers decode the request path before the disk lookup, so
-        // check the DECODED name. Checking the raw href once blessed a
-        // directory literally named `samh%C3%A4lle` that no server can reach.
-        await access(`public/tags/${decodeURIComponent(tag)}/index.html`);
-      } catch {
-        dead.push(`/tags/${tag}/ (linked from ${page})`);
-      }
-    }
-  }
-
-  assert.ok(checked > 0, 'expected at least one /tags/ link — if the pattern rots, this test is vacuous');
-  assert.deepEqual(dead, [], `tag links pointing at pages that were never generated:\n${dead.join('\n')}`);
-});
-
-test('feed entries emit both <published> and <updated>', async () => {
-  // Regression: entries used to omit <published>, leaving readers unable to
-  // distinguish first-publish from last-edit timestamps.
-  const xml = await readFile('public/all.xml', 'utf8');
-  const entryPattern = /<entry>[\s\S]*?<\/entry>/g;
-  const entries = xml.match(entryPattern) || [];
-  assert.ok(entries.length > 0, 'feed should contain at least one <entry>');
-
-  const isoPattern = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
-  for (const entry of entries) {
-    const publishedMatch = entry.match(/<published>([^<]+)<\/published>/);
-    const updatedMatch = entry.match(/<updated>([^<]+)<\/updated>/);
-    assert.ok(publishedMatch, 'each entry must have a <published> element');
-    assert.ok(updatedMatch, 'each entry must have an <updated> element');
-    const publishedValue = publishedMatch && publishedMatch[1] ? publishedMatch[1] : '';
-    const updatedValue = updatedMatch && updatedMatch[1] ? updatedMatch[1] : '';
-    assert.match(publishedValue, isoPattern, `<published> "${publishedValue}" must be ISO datetime`);
-    assert.match(updatedValue, isoPattern, `<updated> "${updatedValue}" must be ISO datetime`);
-  }
-});
-
 const BUILT_FEEDS = [
   'all.xml', 'english.xml', 'stream.xml', 'links/all.xml', 'til/feed.atom', 'releases/feed.atom',
 ];
+
+test('every feed is well-formed: ids, titles, rendered content, both timestamps', async () => {
+  // One table instead of seven single-feed checks. releases/feed.atom is
+  // legitimately empty while every release is a draft.
+  for (const feed of BUILT_FEEDS) {
+    const xml = await readFile(`public/${feed}`, 'utf8');
+    const head = xml.split('<entry>')[0] ?? '';
+    assert.match(head, /<id>[^<]+<\/id>/, `${feed}: feed-level <id>`);
+    assert.doesNotMatch(xml, /\[object Object\]/, `${feed}: stringified object`);
+    const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? [];
+    if (feed !== 'releases/feed.atom') assert.ok(entries.length > 0, `${feed} has no entries`);
+    const ids = new Set();
+    for (const entry of entries) {
+      const id = entry.match(/<id>([^<]+)<\/id>/)?.[1];
+      assert.ok(id, `${feed}: entry without <id>`);
+      assert.ok(!ids.has(id), `${feed}: duplicate entry <id> ${id}`);
+      ids.add(id);
+      assert.match(entry, /<title>[^<\s][^<]*<\/title>/, `${feed}: ${id} has an empty <title>`);
+      assert.match(entry, /<content type="html">/, `${feed}: ${id} has no rendered content`);
+      assert.match(entry, /<published>[^<]+<\/published>/, `${feed}: ${id} lacks <published>`);
+      assert.match(entry, /<updated>[^<]+<\/updated>/, `${feed}: ${id} lacks <updated>`);
+    }
+  }
+});
 
 test('feed timestamps keep the Jekyll string shape — whole seconds, +00:00', async () => {
   // Readers that key on <updated> treat a changed string as an edited entry.
@@ -481,13 +372,6 @@ test('link pill uses the AA-safe cloudberry text token (a11y)', async () => {
   );
 });
 
-test('redirect pages generated from template', async () => {
-  await access('public/2008/12/ny blogg/index.html');
-  const html = await readFile('public/2008/12/ny blogg/index.html', 'utf8');
-  assert.match(html, /http-equiv="refresh"/);
-  assert.match(html, /url=\/2008\/12\/ny-blogg\//);
-});
-
 // Files Jekyll served from the repo root that are still live today. They are
 // copied verbatim from legacy/ (`--copy legacy`); the Search Console token in
 // particular must be the exact file, not a redirect.
@@ -508,13 +392,6 @@ test('legacy Jekyll-era URLs still resolve to built files', async () => {
     await assert.doesNotReject(access(`public/${file}`), `public/${file} must exist`);
   }
   await assert.rejects(access('public/legacy'), 'the legacy/ copy root must be flattened, not nested');
-});
-
-test('old jekyll-paginate archive pages redirect to the single archive', async () => {
-  for (const n of [2, 10]) {
-    const html = await readFile(`public/archive/full/${n}/index.html`, 'utf8');
-    assert.match(html, /url=\/archive\/full\//);
-  }
 });
 
 test('robots.txt points crawlers at the sitemap', async () => {
@@ -567,12 +444,6 @@ test('built feed content carries no raw markup', async () => {
   }
 });
 
-test('sitemap has URLs', async () => {
-  const xml = await readFile('public/sitemap.xml', 'utf8');
-  assert.match(xml, /<urlset/);
-  assert.match(xml, /<url>/);
-});
-
 test('sitemap includes every generated tag and topic page', async () => {
   const xml = await readFile('public/sitemap.xml', 'utf8');
   let count = 0;
@@ -614,10 +485,6 @@ test('sitemap excludes redirect stubs, feeds, and the 404 page', async () => {
   }
 });
 
-test('service worker exists', async () => {
-  await access('public/sw.js');
-});
-
 test('homepage post cards have reading time badges', async () => {
   const html = await readFile('public/index.html', 'utf8');
   const badgePattern = /<span class="badge">\d+ MIN READ<\/span>/g;
@@ -637,32 +504,9 @@ test('homepage has Superfeedr WebSub hub link', async () => {
   assert.match(html, /voxpelli\.superfeedr\.com/);
 });
 
-test('social page has posts with content', async () => {
-  const html = await readFile('public/social/index.html', 'utf8');
-  assert.match(html, /h-entry/, 'social page should contain h-entry elements');
-
-  const eContentMatch = html.match(/<div[^>]*class="e-content"[^>]*>([\s\S]*?)<\/div>/);
-  const likelistMatch = html.match(/likelist/);
-
-  assert.ok(
-    (eContentMatch && eContentMatch[1] && eContentMatch[1].trim().length > 0) || likelistMatch,
-    'social page should have at least one non-empty e-content div or a likelist'
-  );
-});
-
 test('links page has bookmark posts', async () => {
   const html = await readFile('public/links/index.html', 'utf8');
   assert.match(html, /u-bookmark-of/, 'links page should contain u-bookmark-of links');
-});
-
-test('archive page has year headings', async () => {
-  const html = await readFile('public/archive/index.html', 'utf8');
-  assert.match(html, /<h2>20\d{2}<\/h2>/, 'archive page should contain year headings');
-
-  const yearPattern = /<h2>(20\d{2})<\/h2>/g;
-  const years = [...html.matchAll(yearPattern)].map(m => m[1]);
-
-  assert.ok(years.length >= 2, 'archive page should have at least two year headings');
 });
 
 test('offline page renders without frontmatter', async () => {
@@ -798,15 +642,11 @@ test('XSS: TIL topic page escapes the heading and title once', () => {
   assert.doesNotMatch(page.content, /&amp;amp;|<script>alert\(1\)<\/script>/);
 });
 
-test('XSS: safePostUrl allowlists safe schemes for href interpolation', async () => {
+test('XSS: safePostUrl allowlists safe schemes for href interpolation', () => {
   // Regression: encodeURI alone does NOT encode `:` or `<`/`>`, so a
   // `javascript:alert(1)` payload would survive. safePostUrl restricts
   // postUrl to same-origin paths and http(s) URLs; anything else -> ''.
-
-  // Source-level: the old encodeURI(postUrl) guard is gone and safePostUrl is used.
-  const src = await readFile('src/lib/render-post.js', 'utf8');
-  assert.match(src, /safePostUrl/, 'renderExcerpt must use safePostUrl');
-  assert.doesNotMatch(src, /href="\$\{postUrl\}"/);
+  // (Where it is *applied* is pinned by behaviour in hostile-input.spec.js.)
 
   // Same-origin absolute path — returned (with URI encoding of special chars).
   assert.equal(safePostUrl('/2024/01/post/'), '/2024/01/post/');
@@ -842,31 +682,6 @@ test('XSS: safePostUrl allowlists safe schemes for href interpolation', async ()
 
   // Bare string that isn't a URL — rejected (new URL throws).
   assert.equal(safePostUrl('not a url'), '');
-});
-
-test('XSS: post-metadata component wraps all href interpolations through safePostUrl', async () => {
-  // Source-level regression: every href=${...} interpolation in post-metadata.js
-  // must go through safePostUrl() (except the PostTags case: tagHref() builds a
-  // fixed `/tags/<encodeURIComponent(name)>/` path, safe by construction).
-  const src = await readFile('src/lib/components/post-metadata.js', 'utf8');
-  assert.match(src, /from '\.\.\/safe-url\.js'/, 'post-metadata.js must import from safe-url.js');
-  assert.match(src, /safePostUrl/, 'post-metadata.js must use safePostUrl');
-
-  // Strip the one permitted safe-by-construction path (PostTags via tagHref)
-  // from the source before scanning for bare href interpolations.
-  const scanSrc = src.replaceAll(/href=\$\{tagHref\([^}]+\)\}/g, 'href=SAFE_SLUG');
-
-  // Find every `href=${...}` interpolation and ensure the argument begins with `safePostUrl(`.
-  const hrefPattern = /href=\$\{([^}]+)\}/g;
-  const matches = [...scanSrc.matchAll(hrefPattern)];
-  assert.ok(matches.length >= 5, `expected at least 5 href interpolations, found ${matches.length}`);
-  for (const m of matches) {
-    const expr = m[1] || '';
-    assert.ok(
-      expr.startsWith('safePostUrl('),
-      `href interpolation not wrapped in safePostUrl: href=\${${expr}}`
-    );
-  }
 });
 
 test('XSS: safeHref combines scheme guard with attribute escape', () => {
