@@ -11,8 +11,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run check:lint` — ESLint only
 - `npm run check:tsc` — TypeScript type checking only
 - `npm run test:build` — node tests only (requires prior build): `node --test 'test/**/*.spec.js'`
+- `npm run test:mutations` — the mutation gate (`test/mutations.json`): applies each realistic bug, builds, and fails if any survives. Local only, ~7 minutes. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` where Playwright's browser download is unavailable
 - `npm run test:e2e` — the CI-gated Playwright run: desktop chromium ONLY (requires prior build)
-- `npm run e2e` — both Playwright projects: chromium + Pixel 5 mobile. The mobile project carries a known red baseline (~12 failures — sidebar-resident controls live in the closed drawer at mobile width; tracked in beads) and is NOT run in CI, so local red under `[mobile]` is expected until the baseline is burned down
+- `npm run e2e` — both Playwright projects: chromium + Pixel 5 mobile. The mobile project has been green since the 2026-12 suite restructure (3 loud `test.skip`s for hover-only checks) but is NOT run in CI, so check it locally when touching layout, the drawer or the theme toggle
 - `npm run build-drafts` / `npm run dev-drafts` — production build / watch mode including `.draft.*` pages
 - `npm run check:knip` — dead-code + unused-dep detection (runs in `check`)
 
@@ -97,13 +98,15 @@ DomStack (`@domstack/static` v12) static site generator with convention-based fi
 
 ### Testing
 
+**Read `TESTING.md` first** — the philosophy (rank by permanence, every test must be able to go red), what each file guards, the mutation gate (`npm run test:mutations`, run it before deleting, merging or moving tests), and what is deliberately not tested.
+
 **Public contracts — `test/contracts.spec.js`.** The irreversible things: feed identities (every entry `<id>`/`<updated>`, feed `<id>`/`<title>`) pinned to a ledger captured from the live Jekyll feeds *before* cutover (`test/contracts/feed-identities.json`), every URL the Jekyll site served (`test/contracts/url-inventory.txt`), and the service-worker version being substituted. Both ledgers are **append-only**: never regenerate them from the build (that would bless whatever the build broke). A legitimate change — a post gaining `updated:`, a URL deliberately dropped — is a hand edit in the same commit, so it is a reviewed diff.
 
 Node tests (`node:test`) live in `test/`, one file per risk: `contracts.spec.js` (above), `content-integrity.spec.js` (walks the production build in `public/`: links, assets, feeds, microformats, webmentions, escaping), `units.spec.js` (source functions with edge-case and hostile input), `hostile-input.spec.js` (XSS through the real renderers), `design-tokens.spec.js` (contrast, dark-mode sync, radius/shadow fences), `build.spec.js` and `drafts-build.spec.js` (temp-directory DomStack builds). Shared constants live in `test/helpers/`.
 
 The built-output tests require a clean production build, NOT a dev build. The regex `/global-[A-Z0-9]+\.css/i` expects hashed asset names which `npm run dev` does not produce. DomStack's default clean removes everything in `public/` first, including stale draft and hashed outputs. Watch mode does not clean.
 
-E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project, which has a known red baseline (see Build Commands above). A real mobile regression must be judged against that baseline SET, not against "is anything red".
+E2E tests in `e2e/*.test.js` use Playwright (`@playwright/test`). They run against the built site served on port 3456. Two projects: chromium desktop + Pixel 5 mobile. `@axe-core/playwright` available for accessibility testing. Run separately from `npm test` — CI gates on `npm run test:e2e` (chromium only); `npm run e2e` adds the mobile project (green, not gated — see Build Commands above).
 
 **Mobile overflow testing**: Never trust visual inspection alone. Use `document.body.scrollWidth > document.documentElement.clientWidth` to detect horizontal overflow programmatically. Test at 375px viewport width against articles with code blocks, YouTube iframes, and the archive page.
 
