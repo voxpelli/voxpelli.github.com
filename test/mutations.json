@@ -214,8 +214,8 @@
     "id": "M21-sitemap-404",
     "description": "sitemap stops excluding the 404 page",
     "file": "src/sitemap.xml.template.js",
-    "from": "  if (pagePath === '404' || pagePath === '404/') return false;\n",
-    "to": "",
+    "from": "return pagePath !== '404' && pagePath !== '404/';",
+    "to": "return true;",
     "suites": [
       "node"
     ]

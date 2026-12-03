@@ -2,7 +2,6 @@ import { escapeXml } from './lib/escape.js';
 import { getSiteVars } from './lib/get-site-vars.js';
 import { tagHref } from './lib/tag-path.js';
 import { groupTopics } from './lib/topics.js';
-import { redirects } from './redirects.template.js';
 
 /**
  * @typedef {object} SitemapData
@@ -13,10 +12,6 @@ import { redirects } from './redirects.template.js';
 
 export const dataDeps = ['sourcePagePaths', 'tagCounts', 'tilPosts'];
 
-// Redirect stubs (meta-refresh), feed files, and the 404 page are not
-// canonical content — excluding them keeps crawlers focused on real pages.
-const redirectFromPaths = new Set(redirects.map(r => r.from));
-
 /**
  * Decide whether a given page path should appear in the sitemap.
  *
@@ -24,10 +19,11 @@ const redirectFromPaths = new Set(redirects.map(r => r.from));
  * @returns {boolean}
  */
 function isIndexable (pagePath) {
-  if (pagePath === '404' || pagePath === '404/') return false;
-  if (pagePath.endsWith('.xml')) return false;
-  if (redirectFromPaths.has(pagePath)) return false;
-  return true;
+  // The 404 page is a source page but not canonical content. Feeds and
+  // redirect stubs come from templates, never from sourcePagePaths, so they
+  // cannot reach the sitemap and need no filter (a mutation pass confirmed
+  // those filters were dead code).
+  return pagePath !== '404' && pagePath !== '404/';
 }
 
 /**
