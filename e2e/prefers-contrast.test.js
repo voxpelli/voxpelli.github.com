@@ -88,6 +88,11 @@ test.describe('prefers-contrast: more (macOS/iOS "Increase Contrast")', () => {
   // silently ignored, so keep the premise guard: unknown keys still are.
   test.use({ contrast: 'more' });
 
+  test('the premise holds: increased contrast is actually emulated', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches)).toBe(true);
+  });
+
   test('muted text reaches AAA when the user asks for more contrast', async ({ page }) => {
     await page.goto('/');
 
@@ -130,6 +135,11 @@ test.describe('prefers-contrast: more (macOS/iOS "Increase Contrast")', () => {
 
 test.describe('prefers-contrast: more must not leak into dark mode', () => {
   test.use({ colorScheme: 'dark', contrast: 'more' });
+
+  test('the premise holds: dark + increased contrast are both emulated', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.evaluate(() => matchMedia('(prefers-contrast: more)').matches && matchMedia('(prefers-color-scheme: dark)').matches)).toBe(true);
+  });
 
   test('dark keeps its own tokens (the light override must not win the cascade)', async ({ page }) => {
     await page.goto('/');

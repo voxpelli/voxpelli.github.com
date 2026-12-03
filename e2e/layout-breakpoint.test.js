@@ -1,6 +1,23 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('layout breakpoint at 1024px', () => {
+  // The drawer switch lives at the same 767/768 boundary. Moving its media
+  // query (e.g. to 599px) left every other layout test green.
+  for (const [width, drawer] of /** @type {const} */ ([[700, true], [767, true], [768, false]])) {
+    test(`${width}px — the nav is ${drawer ? 'a closed drawer behind the hamburger' : 'inline, no hamburger'}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const hamburger = page.locator('.hamburger-btn');
+      if (drawer) {
+        await expect(hamburger).toBeVisible();
+        await expect(page.locator('#nav-drawer')).toBeHidden();
+      } else {
+        await expect(hamburger).toBeHidden();
+        await expect(page.locator('#nav-drawer')).toBeVisible();
+      }
+    });
+  }
+
   test('below mobile breakpoint (767px) — single-column stacked layout', async ({ page }) => {
     await page.setViewportSize({ width: 767, height: 768 });
     await page.goto('/');

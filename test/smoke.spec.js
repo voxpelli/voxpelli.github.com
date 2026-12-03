@@ -121,6 +121,8 @@ test('feed entry <id>s keep the legacy uid scheme — a write-once contract', as
     const xml = await readFile(feedPath, 'utf8');
     const entryIdPattern = /<entry>[\s\S]*?<id>([^<]*)<\/id>/g;
     const ids = [...xml.matchAll(entryIdPattern)].map(m => m[1] || '');
+    // releases/feed.atom is legitimately empty while every release is a draft.
+    if (!feedPath.includes('releases')) assert.ok(ids.length > 0, `${feedPath} has no entries — nothing was checked`);
     for (const id of ids) {
       assert.match(id, /^http:\/\/voxpelli\.com\//, `${feedPath}: entry id "${id}" must use the legacy uid base (http://, not the canonical https:// link)`);
       assert.doesNotMatch(id, /\/$/, `${feedPath}: entry id "${id}" must not carry a trailing slash (Jekyll post.id never did)`);
@@ -387,14 +389,33 @@ test('page language follows the post: Swedish posts without lang are Swedish', a
   assert.match(about, /<html lang="en"/, 'non-post pages stay English');
 });
 
-test('every h-entry card in listings carries a u-url permalink', async () => {
-  // Bookmark cards link their TITLE to the bookmarked page (u-bookmark-of), so
-  // they once shipped with no permalink at all.
-  for (const listing of ['public/index.html', 'public/links/index.html', 'public/til/index.html']) {
+test('listing h-entries carry their microformats: u-url, dt-published, and a name + content where expected', async () => {
+  // Every element whose class includes h-entry — <article> cards and the <p>
+  // compact likes — up to the next entry. An earlier version split on
+  // `<article class="h-entry` and so never saw the `post-card h-entry` blog
+  // cards at all.
+  /** @type {Array<[string, boolean]>} [listing, entries must have p-name + content] */
+  const listings = [
+    ['public/index.html', true],
+    ['public/articles/index.html', true],
+    ['public/links/index.html', true],
+    ['public/til/index.html', true],
+    ['public/social/index.html', false], // notes: the name is implied by the content
+  ];
+  for (const [listing, named] of listings) {
     const html = await readFile(listing, 'utf8');
-    const cards = html.split(/<article class="h-entry/).slice(1).map(c => c.split('</article>')[0] ?? '');
-    assert.ok(cards.length > 0, `${listing} has no h-entry cards`);
-    for (const card of cards) assert.match(card, /class="u-url u-uid"/, `${listing}: an h-entry lacks u-url`);
+    const starts = [...html.matchAll(/<[a-z]+ class="[^"]*\bh-entry\b[^"]*"/g)].map(m => m.index ?? 0);
+    assert.ok(starts.length > 0, `${listing} has no h-entries`);
+    for (const [i, start] of starts.entries()) {
+      const entry = html.slice(start, starts[i + 1] ?? html.indexOf('</main>', start));
+      const where = `${listing} entry #${i + 1}`;
+      assert.match(entry, /class="[^"]*\bu-url\b[^"]*"[^>]*href="\/|href="\/[^"]*"[^>]*class="[^"]*\bu-url\b/, `${where}: u-url permalink`);
+      assert.match(entry, /class="[^"]*\bdt-published\b[^"]*"[^>]*datetime="\d{4}-\d{2}-\d{2}|datetime="\d{4}-\d{2}-\d{2}[^"]*"[^>]*class="[^"]*\bdt-published\b/, `${where}: dt-published`);
+      if (named) {
+        assert.match(entry, /\bp-name\b/, `${where}: p-name`);
+        assert.match(entry, /\b(?:e-content|p-summary)\b/, `${where}: e-content or p-summary`);
+      }
+    }
   }
 });
 
@@ -405,10 +426,17 @@ test('homepage h-feed names its author', async () => {
   assert.match(html, /class="p-name u-url" rel="me"/);
 });
 
-test('article page has webmention form', async () => {
+test('article pages advertise and accept webmentions', async () => {
   const html = await readFile('public/2019/10/use-type-script-3-7-to-generate/index.html', 'utf8');
-  assert.match(html, /webmention/);
-  assert.match(html, /<form/);
+  const endpoint = `${globalVars.webmentionEndpoint}/api/webmention`;
+  // Discovery: exactly one rel=webmention link, to the endpoint.
+  const links = [...html.matchAll(/<link rel="webmention" href="([^"]*)"/g)].map(m => m[1]);
+  assert.deepEqual(links, [endpoint]);
+  // The manual form posts the fields the endpoint expects.
+  assert.ok(html.includes(`<form action="${endpoint}" method="post">`), 'form posts to the endpoint');
+  assert.match(html, /<label[^>]*for="webmention-source"/);
+  assert.match(html, /<input id="webmention-source" name="source" type="url"/);
+  assert.match(html, /<input name="target" value="https:\/\/voxpelli\.com\/2019\/10\/use-type-script-3-7-to-generate\/" type="hidden"/);
 });
 
 test('article page has non-empty e-content', async () => {
@@ -647,53 +675,6 @@ test('404 page exists', async () => {
   await access('public/404.html');
 });
 
-test('TIL topic pages built with matching topic content', async () => {
-  // topics.template.js groups TIL posts by frontmatter `topic` and renders
-  // per-topic index pages at /til/topics/<slug>/. Seed TIL posts are currently
-  // `.draft.md` (AI-packaged PESOS placeholders — see notbyai.fyi policy), so
-  // they only render under `npm run build-drafts`. In that mode we verify the
-  // topic page content; in the default prod build we just verify the template
-  // didn't crash by confirming the TIL index and feed exist.
-  try {
-    await access('public/til/topics/css/index.html');
-  } catch {
-    // Drafts excluded (prod build): nothing more to check here.
-    await access('public/til/index.html');
-    await access('public/til/feed.atom');
-    return;
-  }
-  const html = await readFile('public/til/topics/css/index.html', 'utf8');
-
-  assert.match(html, /TILs(: | tagged with: )css/, 'topic page title must name the topic');
-  assert.match(html, /h-entry/, 'topic page must list at least one h-entry card');
-  assert.match(html, /til-card/, 'topic page must render TIL cards via renderTil');
-  assert.match(html, /\/til\/2026\/02\/hex-color-short-form-explained\//, 'css topic page should link the hex-color TIL');
-});
-
-test('TIL standalone page renders post-nav (prev/next)', async () => {
-  // SWARM-10 R2-1: TIL standalone pages previously fell through the
-  // article.layout.js category ladder to blogPosts, where findIndex
-  // returned -1 (tilPosts are filter-excluded from blogPosts), so
-  // prev/next silently suppressed. Wave B routes through getCategoryCollection
-  // so TIL posts now consult tilPosts. Verify the nav actually renders.
-  // All current TIL posts are .draft.md and only exist under build-drafts.
-  const tilIndexHtml = await readFile('public/til/index.html', 'utf8').catch(() => '');
-  if (!tilIndexHtml) return; // TIL index missing entirely — prod build edge
-  const firstTilHref = tilIndexHtml.match(/href="(\/til\/\d{4}\/[^"]+\/)"/);
-  if (!firstTilHref) return; // All TIL posts are drafts in prod build — skip
-  const tilPagePath = `public${firstTilHref[1]}index.html`;
-  const tilPageHtml = await readFile(tilPagePath, 'utf8').catch(() => '');
-  if (!tilPageHtml) return;
-  // post-nav only renders when at least one of prev/next exists. If this is
-  // the only TIL post, neither side has a neighbour and the widget is absent
-  // by design; skip in that case rather than asserting.
-  const hasNav = /class="post-nav"/.test(tilPageHtml);
-  const hasNeighbours = tilIndexHtml.match(/href="\/til\/\d{4}\//g);
-  if (hasNeighbours && hasNeighbours.length >= 2) {
-    assert.ok(hasNav, 'TIL standalone page with ≥2 siblings must render post-nav');
-  }
-});
-
 test('all 5 metadata linklist components render somewhere in the build', async () => {
   // SWARM-11 H7: post-metadata.js exposes 5 linklist variants (replies,
   // elsewhere, persons, submitted-to, tags). The stress audit flagged that
@@ -744,17 +725,12 @@ test('metadata linklist renders correct microformat children', async () => {
   // aggregates enough content to exercise several components in one file.
   const html = await readFile('public/archive/full/index.html', 'utf8');
 
-  // PostReply → u-in-reply-to
-  if (html.includes('class="replies linklist"')) {
-    assert.match(html, /class="replies linklist"[\s\S]*?class="u-in-reply-to"/, 'replies linklist must contain u-in-reply-to link');
-  }
-  // PostSyndication → u-syndication
-  if (html.includes('class="elsewhere linklist"')) {
-    assert.match(html, /class="elsewhere linklist"[\s\S]*?class="u-syndication"/, 'elsewhere linklist must contain u-syndication link');
-  }
-  // PostPersonTags → u-category h-card
-  if (html.includes('class="persons linklist"')) {
-    assert.match(html, /class="persons linklist"[\s\S]*?class="u-category h-card"/, 'persons linklist must contain u-category h-card link');
+  // Each variant is present in today's content; check the child INSIDE each
+  // block (a lazy match across the whole page could find it anywhere).
+  for (const [variant, child] of [['replies', 'u-in-reply-to'], ['elsewhere', 'u-syndication'], ['persons', 'u-category h-card']]) {
+    const blocks = html.split(`class="${variant} linklist"`).slice(1).map(b => b.split('</div>')[0] ?? '');
+    assert.ok(blocks.length > 0, `no ${variant} linklist in the archive`);
+    for (const block of blocks) assert.ok(block.includes(`class="${child}"`), `a ${variant} linklist lacks ${child}`);
   }
 });
 
@@ -772,53 +748,6 @@ test('bilingual localized heading pattern is alive in output', async () => {
   const archive = await readFile('public/archive/full/index.html', 'utf8');
   assert.match(archive, /<strong[^>]*>In reply to:<\/strong>/, 'English "In reply to:" localized heading must appear');
   assert.match(archive, /<strong[^>]*>Svar på:<\/strong>/, 'Swedish "Svar på:" localized heading must appear');
-});
-
-test('TIL card subcomponents (til-topic link + relative-time)', async () => {
-  // SWARM-11 H9: TIL cards carry three subcomponents — the topic-badge link,
-  // optional "via" citation, and a <relative-time> wrapping the datetime.
-  // All TIL posts are currently draft-only, so prod build may skip this
-  // entirely. When cards exist, assert the structural subcomponents.
-  const tilIndexHtml = await readFile('public/til/index.html', 'utf8').catch(() => '');
-  if (!tilIndexHtml) return; // TIL index missing — nothing to check
-
-  const hasCard = tilIndexHtml.includes('til-card');
-  if (!hasCard) return; // Prod build with drafts excluded — no cards to check
-
-  // til-topic link pattern — <a class="til-topic" href="/til/topics/<slug>/">.
-  // Only present on TIL-proper cards (not .til-card--bookmark variants —
-  // links posts use .domain-badge instead of .til-topic). If no til-topic
-  // is rendered at all (e.g. prod build where TIL drafts excluded and only
-  // bookmark-style links cards remain), skip the assertion rather than
-  // false-fail on a valid mixed listing.
-  if (tilIndexHtml.includes('class="til-topic"')) {
-    assert.match(
-      tilIndexHtml,
-      /<a class="til-topic" href="\/til\/topics\/[^"/]+\/"/,
-      'TIL card .til-topic link must target /til/topics/<slug>/'
-    );
-  }
-
-  // <relative-time> wraps the <time class="dt-published">
-  assert.match(
-    tilIndexHtml,
-    /<relative-time><time class="dt-published"/,
-    'TIL card must wrap dt-published inside <relative-time>'
-  );
-
-  // til-via (source citation) — only on standalone TIL pages, not cards
-  const firstTilHref = tilIndexHtml.match(/href="(\/til\/\d{4}\/[^"]+\/)"/);
-  if (firstTilHref && firstTilHref[1]) {
-    const standalonePath = `public${firstTilHref[1]}index.html`;
-    const standalone = await readFile(standalonePath, 'utf8').catch(() => '');
-    if (standalone && standalone.includes('til-via')) {
-      assert.match(
-        standalone,
-        /<p class="til-via">via <a class="u-bookmark-of"/,
-        'til-via citation must wrap a u-bookmark-of link'
-      );
-    }
-  }
 });
 
 test('XSS: escapeXml neutralizes <script>-bearing tag names', () => {
@@ -975,8 +904,7 @@ test('SWARM-13 /articles/ page renders post-cards, no til-cards, ≤10 entries',
   // New /articles/ listing page (SWARM-13 Wave 1 Agent A1). Long-form article
   // summaries only — must not render TIL/bookmark/release cards (those live
   // in /til/, /links/, /releases/).
-  const html = await readFile('public/articles/index.html', 'utf8').catch(() => '');
-  if (!html) return; // Not built yet (pre-A1) — graceful skip
+  const html = await readFile('public/articles/index.html', 'utf8');
   assert.match(html, /class="post-card[\s"]/, '/articles/ must contain at least one .post-card');
   assert.doesNotMatch(html, /class="til-card[\s"]/, '/articles/ must not render TIL cards');
   const postCardCount = (html.match(/class="post-card[\s"]/g) || []).length;
@@ -1001,89 +929,67 @@ test('SWARM-13 homepage emits rel=alternate → /stream.xml', async () => {
   );
 });
 
-test('SWARM-13 active-nav regression fence — correct nav item marked per path', async () => {
-  // Agent A3 adds a navActive(itemHref, currentPath) helper. Each page in the
-  // site should mark exactly the nav item matching its path as active. We
-  // detect active-state via `aria-current="page"` on the nav link whose href
-  // matches the expected target. `/links/` and `/releases/` live under the
-  // TIL-superset nav item (per plan), so they activate "TIL".
-  /** @type {Array<{ file: string, activeHref: string, label: string }>} */
+test('post navigation links each article to its true neighbours, both ways', async () => {
+  // Pinned: the newest article's older neighbour, and no newer one.
+  const newest = await readFile('public/2019/10/use-type-script-3-7-to-generate/index.html', 'utf8');
+  assert.match(newest, /<a class="post-nav-link post-nav-prev" href="\/2017\/06\/nar-tagtrafiken-kollapsar\/" rel="prev">/);
+  assert.doesNotMatch(newest, /rel="next"/);
+
+  // Every prev/next pair must be mutual: if A says B is prev, B says A is next.
+  // A flipped index or a mismatched collection breaks the symmetry somewhere.
+  /** @type {Map<string, { prev?: string | undefined, next?: string | undefined }>} */
+  const nav = new Map();
+  for await (const page of glob('public/**/index.html')) {
+    const html = await readFile(page, 'utf8');
+    const block = html.match(/<nav class="post-nav"[\s\S]*?<\/nav>/)?.[0];
+    if (!block) continue;
+    nav.set(page.slice('public'.length, -'index.html'.length), {
+      next: block.match(/<a[^>]*href="([^"]+)"[^>]*rel="next"/)?.[1],
+      prev: block.match(/<a[^>]*href="([^"]+)"[^>]*rel="prev"/)?.[1],
+    });
+  }
+  assert.ok(nav.size > 50, `expected post navigation on the articles, found ${nav.size} pages`);
+  for (const [url, { next, prev }] of nav) {
+    if (prev && nav.has(prev)) assert.equal(nav.get(prev)?.next, url, `${url} → prev ${prev} does not point back`);
+    if (next && nav.has(next)) assert.equal(nav.get(next)?.prev, url, `${url} → next ${next} does not point back`);
+  }
+});
+
+test('the nav marks exactly the right item as current', async () => {
+  // At most one current item on every page…
+  for await (const page of glob('public/**/*.html')) {
+    if (page.startsWith('public/demo/')) continue;
+    const html = await readFile(page, 'utf8');
+    const current = html.match(/aria-current="page"/g) ?? [];
+    assert.ok(current.length <= 1, `${page}: ${current.length} nav items marked current`);
+  }
+  // …and the expected one, with the class forced-colors styles key off.
+  // /links/ and /releases/ are subsets of the TIL superset, so they activate TIL.
+  /** @type {Array<[string, string]>} */
   const cases = [
-    { file: 'public/index.html', activeHref: '/', label: 'Home' },
-    { file: 'public/articles/index.html', activeHref: '/articles/', label: 'Articles' },
-    { file: 'public/til/index.html', activeHref: '/til/', label: 'TIL' },
-    { file: 'public/links/index.html', activeHref: '/til/', label: 'TIL (via /links/)' },
-    { file: 'public/releases/index.html', activeHref: '/til/', label: 'TIL (via /releases/)' },
+    ['public/index.html', '/'],
+    ['public/articles/index.html', '/articles/'],
+    ['public/til/index.html', '/til/'],
+    ['public/links/index.html', '/til/'],
+    ['public/releases/index.html', '/til/'],
+    ['public/about/index.html', '/about/'],
   ];
-
-  for (const { activeHref, file, label } of cases) {
-    const html = await readFile(file, 'utf8').catch(() => '');
-    if (!html) continue; // Page not built (e.g. drafts-only /releases/) — graceful skip
-    // Match an <a> nav-item whose href matches the expected target and which
-    // carries aria-current="page" (attribute order-agnostic).
-    const escaped = activeHref.replaceAll('/', '\\/');
-    // eslint-disable-next-line security/detect-non-literal-regexp
-    const ariaCurrentFirst = new RegExp(`<a[^>]*aria-current="page"[^>]*href="${escaped}"`);
-    // eslint-disable-next-line security/detect-non-literal-regexp
-    const hrefFirst = new RegExp(`<a[^>]*href="${escaped}"[^>]*aria-current="page"`);
-    assert.ok(
-      ariaCurrentFirst.test(html) || hrefFirst.test(html),
-      `${file}: expected nav item ${label} (href="${activeHref}") to carry aria-current="page"`
-    );
+  for (const [file, href] of cases) {
+    const html = await readFile(file, 'utf8');
+    const items = [...html.matchAll(/<a href="([^"]*)" class="nav-item( active)?"( aria-current="page")?>/g)];
+    assert.ok(items.length >= 5, `${file}: nav items not found — the markup pattern rotted`);
+    for (const [, itemHref, active, current] of items) {
+      const expected = itemHref === href;
+      assert.equal(Boolean(active), expected, `${file}: ${itemHref} .active`);
+      assert.equal(Boolean(current), expected, `${file}: ${itemHref} aria-current`);
+    }
   }
-});
-
-test('SWARM-13 /releases/ renders til-card--release + My full release notes label', async (t) => {
-  // The expectation is derived from the SOURCE tree, never from the built
-  // output: the old guard (`if (!html.includes(X)) return;` followed by
-  // `assert.match(html, X)`) returned early in exactly the case the assertion
-  // existed to catch, so the test stayed green while til-card--release had
-  // zero instances in the whole built site. Non-draft release posts are what
-  // obligate the page to render release cards — count those instead.
-  // (collected via for-await: Array.fromAsync needs an ES2024 lib and the
-  // tsconfig still targets node20 — tracked as its own lead)
-  /** @type {string[]} */
-  const releaseSources = [];
-  for await (const file of glob('src/releases/*/**/page.md')) releaseSources.push(file);
-  if (releaseSources.length === 0) {
-    t.skip('no non-draft release posts exist yet — til-card--release has no live consumer until one ships');
-    return;
-  }
-  const html = await readFile('public/releases/index.html', 'utf8');
-  assert.match(html, /til-card--release/, `/releases/ must render .til-card--release (${releaseSources.length} non-draft release post(s) exist)`);
-  assert.match(html, /My full release notes/, '/releases/ card must use the release-specific read-more label');
-});
-
-test('SWARM-13 TIL card pill badge links back to /til/', async (t) => {
-  // Agent C1: TIL cards carry a .post-type-badge.post-type-badge--til anchor
-  // that links to the TIL index. Attribute order in the built output is not
-  // guaranteed, so accept either class-first or href-first ordering.
-  //
-  // Expectation derived from the SOURCE tree (same rationale as the release
-  // test above): guarding on the built page's own content is a tautology.
-  // The --til badge only appears for real til-category posts; the superset
-  // page may otherwise render only /links/ or /releases/ entries.
-  /** @type {string[]} */
-  const tilSources = [];
-  for await (const file of glob('src/til/*/**/page.md')) tilSources.push(file);
-  if (tilSources.length === 0) {
-    t.skip('no non-draft til posts exist yet — the --til badge has no live consumer until one ships');
-    return;
-  }
-  const html = await readFile('public/til/index.html', 'utf8');
-  const classFirst = /<a[^>]*class="[^"]*post-type-badge post-type-badge--til[^"]*"[^>]*href="\/til\/"[^>]*>TIL<\/a>/;
-  const hrefFirst = /<a[^>]*href="\/til\/"[^>]*class="[^"]*post-type-badge post-type-badge--til[^"]*"[^>]*>TIL<\/a>/;
-  assert.ok(
-    classFirst.test(html) || hrefFirst.test(html),
-    '/til/ must render a <a class="post-type-badge post-type-badge--til" href="/til/">TIL</a> pill'
-  );
 });
 
 test('SWARM-13 bookmark card pill badge links back to /links/', async () => {
   // Agent C2: bookmark cards carry a .post-type-badge.post-type-badge--link
   // anchor that links to /links/. Attribute order-agnostic.
-  const html = await readFile('public/links/index.html', 'utf8').catch(() => '');
-  if (!html) return; // /links/ index not built — graceful skip
+  const html = await readFile('public/links/index.html', 'utf8');
   const classFirst = /<a[^>]*class="[^"]*post-type-badge post-type-badge--link[^"]*"[^>]*href="\/links\/"/;
   const hrefFirst = /<a[^>]*href="\/links\/"[^>]*class="[^"]*post-type-badge post-type-badge--link[^"]*"/;
   assert.ok(
@@ -1108,25 +1014,11 @@ test('XSS: built output contains no javascript:/data:/vbscript: URLs in href/src
   const files = entries
     .filter(e => e.isFile() && /\.(?:html|xml|atom)$/.test(e.name))
     .map(e => `${e.parentPath}/${e.name}`);
+  assert.ok(files.length > 100, `expected the whole build, found ${files.length} files`);
 
   for (const file of files) {
     const content = await readFile(file, 'utf8');
     const m = HOSTILE_RE.exec(content);
     assert.ok(!m, `${file} contains hostile URL scheme: ${m && m[0]}`);
   }
-});
-
-test('SWARM-13 release card pill badge links back to /releases/', async () => {
-  // Agent C3: release cards carry a .post-type-badge.post-type-badge--release
-  // anchor that links to /releases/. Cascade-skip when the page has no
-  // non-draft releases — the substring won't appear at all in that case.
-  const html = await readFile('public/releases/index.html', 'utf8').catch(() => '');
-  if (!html) return; // /releases/ index not built — graceful skip
-  if (!html.includes('post-type-badge--release')) return; // No non-draft releases — cascade skip
-  const classFirst = /<a[^>]*class="[^"]*post-type-badge post-type-badge--release[^"]*"[^>]*href="\/releases\/"/;
-  const hrefFirst = /<a[^>]*href="\/releases\/"[^>]*class="[^"]*post-type-badge post-type-badge--release[^"]*"/;
-  assert.ok(
-    classFirst.test(html) || hrefFirst.test(html),
-    '/releases/ must render a .post-type-badge.post-type-badge--release anchor pointing at /releases/'
-  );
 });

@@ -165,7 +165,9 @@ test.describe('Sidebar — sticky only when it fits', () => {
 });
 
 test.describe('Sidebar — mobile', () => {
-  test.use({ viewport: { width: 375, height: 667 } });
+  // Tall enough to clear the 860px min-height guard: at 375×667 the guard
+  // alone kept the sidebar static, so this could not fail.
+  test.use({ viewport: { width: 375, height: 1000 } });
 
   test('sidebar is NOT sticky at mobile viewport', async ({ page }) => {
     await page.goto('/');

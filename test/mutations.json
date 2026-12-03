@@ -124,7 +124,7 @@
     "from": "const isRelease = rawPost.category === 'release';",
     "to": "const isRelease = rawPost.category === 'releases';",
     "suites": [
-      "check"
+      "node"
     ]
   },
   {
@@ -177,9 +177,10 @@
     "id": "M18-mf-card-u-url",
     "description": "post cards lose u-url",
     "file": "src/lib/render-post.js",
-    "from": "<a lang=${lang} class=\"u-url u-uid\" href=${postUrl}>",
-    "to": "<a lang=${lang} class=\"u-uid\" href=${postUrl}>",
+    "from": "<a lang=${lang} class=\"u-url u-uid\" href=${safePostUrl(postUrl)}>",
+    "to": "<a lang=${lang} class=\"u-uid\" href=${safePostUrl(postUrl)}>",
     "suites": [
+      "node",
       "e2e"
     ],
     "e2e": [
@@ -194,6 +195,7 @@
     "from": "<div class=\"post-meta\">\n            <relative-time><time class=\"dt-published\" datetime=${isoDate}>",
     "to": "<div class=\"post-meta\">\n            <relative-time><time datetime=${isoDate}>",
     "suites": [
+      "node",
       "e2e"
     ],
     "e2e": [
@@ -237,6 +239,7 @@
     "from": "<link rel=\"webmention\" href=",
     "to": "<link rel=\"webmentions\" href=",
     "suites": [
+      "node",
       "e2e"
     ],
     "e2e": [
@@ -264,6 +267,7 @@
     "from": "const prevPost = currentIndex !== -1 ? postList[currentIndex + 1] : undefined;",
     "to": "const prevPost = currentIndex !== -1 ? postList[currentIndex - 1] : undefined;",
     "suites": [
+      "node",
       "e2e"
     ],
     "e2e": [
@@ -423,6 +427,52 @@
     "to": "${tag} <span>",
     "suites": [
       "node"
+    ]
+  },
+  {
+    "id": "M25-webmention-form",
+    "description": "webmention form input is renamed",
+    "file": "src/article.layout.js",
+    "from": "<input id=\"webmention-source\" name=\"source\" type=\"url\"",
+    "to": "<input id=\"webmention-source\" name=\"url\" type=\"url\"",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M28-active-nav",
+    "description": "Home nav item is always marked active",
+    "file": "src/root.layout.js",
+    "from": "if (itemHref === '/') return currentPath === '/';",
+    "to": "if (itemHref === '/') return currentPath.startsWith('/');",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M32-breakpoint",
+    "description": "mobile drawer media query moves off the 767/768 boundary",
+    "file": "src/global.css",
+    "from": "/* === Mobile: compact sidebar + hamburger drawer === */\n@media (max-width: 767px) {",
+    "to": "/* === Mobile: compact sidebar + hamburger drawer === */\n@media (max-width: 599px) {",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/layout-breakpoint.test.js"
+    ]
+  },
+  {
+    "id": "M35-fowt-inline",
+    "description": "the inline head script stops applying the saved theme",
+    "file": "src/root.layout.js",
+    "from": "if(s!=='system')document.documentElement.dataset.theme=s",
+    "to": "void s",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/theme-toggle.test.js"
     ]
   }
 ]

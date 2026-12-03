@@ -113,32 +113,23 @@ test.describe('theme toggle', () => {
     await expect(darkBtnAfter).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('FOWT prevention: localStorage is applied before paint', async ({ page }) => {
-    // Set localStorage to dark theme BEFORE any navigation via addInitScript.
-    // The inline <script> in <head> reads localStorage and sets data-theme
-    // synchronously, so there should be no flash of the wrong theme.
-    await page.addInitScript(() => {
-      localStorage.setItem('theme', 'dark');
+  // FOWT prevention is the inline <head> script's job. The client bundle also
+  // applies the saved theme when it loads, so with the bundle present these
+  // tests passed even with the inline script deleted. Block the bundle: only
+  // the inline script can set data-theme now.
+  for (const mode of /** @type {const} */ (['dark', 'light'])) {
+    test(`FOWT prevention: the inline head script applies a saved ${mode} theme on its own`, async ({ page }) => {
+      await page.route('**/global.client*.js', route => route.abort());
+      await page.addInitScript(saved => { localStorage.setItem('theme', saved); }, mode);
+      await page.goto('/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     });
+  }
 
+  test('a saved theme is reflected in the toggle', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('theme', 'dark'); });
     await page.goto('/');
-
-    // The data-theme should be "dark" immediately — the inline script
-    // in <head> applies it before the page renders.
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-
-    // Verify the toggle also reflects the persisted state
-    const darkBtn = page.locator('theme-toggle').getByRole('button', { name: 'Dark' });
-    await expect(darkBtn).toHaveAttribute('aria-pressed', 'true');
-  });
-
-  test('FOWT prevention: light theme from localStorage', async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem('theme', 'light');
-    });
-
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('theme-toggle').getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('explicit light theme on a dark OS pins native controls to light', async ({ page }) => {
