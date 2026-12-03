@@ -6,7 +6,7 @@
     "node": "^24.15.0 || >=26"
   },
   "scripts": {
-    "build": "domstack --replace-watch --copy images --copy media --copy legacy && sed \"s/__BUILD_VERSION__/$(git rev-parse --short HEAD)/\" sw.js > public/sw.js && cp public/404/index.html public/404.html",
+    "build": "domstack --copy images --copy media --copy legacy && sed \"s/__BUILD_VERSION__/$(git rev-parse --short HEAD)/\" sw.js > public/sw.js && cp public/404/index.html public/404.html",
     "build-drafts": "domstack --drafts --copy images --copy media --copy legacy",
     "check": "run-p check:* --continue-on-error",
     "check:knip": "knip",
@@ -15,12 +15,13 @@
     "check:tsc-browser": "tsc -p tsconfig.browser.json",
     "check:type-coverage": "type-coverage --detail --strict --at-least 95 --ignore-files 'sw.js'",
     "clean": "rm -rf public",
+    "prod-build": "domstack --replace-watch --copy images --copy media --copy legacy && sed \"s/__BUILD_VERSION__/$(git rev-parse --short HEAD)/\" sw.js > public/sw.js && cp public/404/index.html public/404.html",
     "dev": "mkdir -p public && cp sw.js public/sw.js && domstack --watch --copy images --copy media --copy legacy",
     "dev-drafts": "mkdir -p public && cp sw.js public/sw.js && domstack --watch --drafts --copy images --copy media --copy legacy",
     "husky-disable": "git config --unset core.hooksPath",
     "husky-enable": "husky",
     "prepare": "husky",
-    "test": "run-s check build test:build",
+    "test": "run-s check prod-build test:build",
     "test:build": "node --test 'test/**/*.spec.js'",
     "test:e2e": "playwright test",
     "test:mutations": "node tools/run-mutations.js"

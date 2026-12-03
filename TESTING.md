@@ -16,7 +16,7 @@ This suite is meant to be read, not just run. It is small on purpose: each test 
 
 ## What runs where
 
-`npm test` runs `npm run check`, then a production build, then the node tests. It also runs on pre-push and in CI.
+`npm test` runs `npm run check`, then a production build (`npm run prod-build`), then the node tests. It also runs on pre-push and in CI.
 
 `npm run check` covers:
 - ESLint, including the URL-interpolation rule;
@@ -59,12 +59,13 @@ These run against `public/` served on port 3456.
 
 ```sh
 npm test            # check + production build + node tests
-npm run test:e2e    # chromium + mobile, as CI runs it (needs a prior build)
+npm run test:e2e    # chromium + mobile, as CI runs it (needs a prior prod-build)
 npm run test:e2e -- --project=chromium   # desktop only, a quicker local loop
 npm run test:mutations [-- M31-drawer-escape …]   # mutation gate, local only, slow
 ```
 
-- **`npm test` stops a running `npm run dev`.** `npm run build` passes DomStack's `--replace-watch`, so instead of handing off to the watcher (which would leave the dev output, with unhashed assets, in `public/`) it stops the watcher and builds fresh. Restart dev afterwards.
+- **`npm test` stops a running `npm run dev`.** It builds with `npm run prod-build`, which passes DomStack's `--replace-watch`: instead of handing off to the watcher (which would leave the dev output, with unhashed assets, in `public/`) it stops the watcher and builds fresh. Restart dev afterwards.
+- **`npm run build` never stops dev,** so it is safe to run after every change. While dev runs, it hands off to the watcher, and `public/` holds dev output: run `npm run prod-build` before `npm run test:e2e` or `npm run test:build`.
 - **No Playwright browser download?** Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium`.
 
 ## Contract ledgers

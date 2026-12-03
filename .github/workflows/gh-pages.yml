@@ -42,7 +42,7 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
+      - run: npm run prod-build
       - run: npm run test:e2e
 
   deploy:

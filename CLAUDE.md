@@ -4,8 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build Commands
 
-- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`). Since DomStack 12.4.1 a plain `domstack` build while dev runs **hands off to the watcher** (same `--copy` flags), so `public/` keeps the *dev* output (unhashed assets). That's fine for a quick check, but not for tests or a deploy
-- `npm run build` — clean production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it). It passes `--replace-watch`: if `npm run dev` is running for the same folders, the build **stops that watcher** and builds fresh, so `npm test` and the deploy always see real production output. Restart dev afterwards
+- `npm run dev` — `domstack --watch`: rebuild on change plus a dev server with live reload (`@domstack/sync`)
+- `npm run build` — production build to `public/` (DomStack ≥12.4 empties the destination itself; `sw.js` versioning and `404.html` run after it). While `npm run dev` runs, it **hands off to the watcher**, so `public/` keeps the dev output (unhashed assets). Fine for checking a change; never for tests or a deploy. Run it as often as you like: it never stops dev
+- `npm run prod-build` — the same build with `--replace-watch`: if `npm run dev` is running for the same folders, it **stops that watcher** and builds fresh, so `public/` is always real production output. `npm test`, CI, the deploy and the mutation gate use it. Restart dev afterwards
 - `npm test` — full pipeline: `check` + build + node tests (also runs on pre-push via husky)
 - `npm run check` — every `check:*` in parallel: lint, tsc, tsc-browser, type-coverage, knip (no build)
 - `npm run check:lint` — ESLint only

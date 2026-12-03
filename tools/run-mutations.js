@@ -76,7 +76,7 @@ for (const mutation of selected) {
   const killedBy = [];
   try {
     writeFileSync(mutation.file, original.replace(mutation.from, mutation.to));
-    const built = passes('npm', ['run', 'build']);
+    const built = passes('npm', ['run', 'prod-build']);
     if (!built) killedBy.push('build');
     for (const suite of mutation.suites) {
       if (!built && suite !== 'check') continue;
@@ -98,7 +98,7 @@ for (const mutation of selected) {
 }
 
 // Leave public/ as a clean production build for whatever runs next.
-passes('npm', ['run', 'build']);
+passes('npm', ['run', 'prod-build']);
 
 if (gitStatus()) {
   console.error('Tree not clean after restoring — investigate before committing.');

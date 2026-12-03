@@ -50,6 +50,7 @@ execute them autonomously.
 - `npm run test:e2e` — the CI-gated Playwright run: both projects (Chromium +
   Pixel 5 mobile). Add `--project=chromium` for a quicker desktop-only loop.
 - Smoke tests need a production build, not a dev build: if hashed-asset
-  assertions fail, run `npm run build` (DomStack ≥12.4 cleans `public/` itself, and
-  `--replace-watch` stops a running `npm run dev` watcher instead of handing off
-  to it).
+  assertions fail, run `npm run prod-build` (DomStack ≥12.4 cleans `public/`
+  itself, and `--replace-watch` stops a running `npm run dev` watcher instead of
+  handing off to it). Plain `npm run build` hands off to a running watcher, so it
+  never interrupts dev, but `public/` then holds dev output.

@@ -121,7 +121,7 @@ test('a production build removes outputs left by a draft build', async () => {
     const sitemap = await readFile(path.join(dir, 'public/sitemap.xml'), 'utf8');
     assert.match(sitemap, /<loc>https:\/\/voxpelli\.com\/til\/topics\/css\/<\/loc>/);
     await access(path.join(dir, 'public/til/topics/css/index.html'));
-    await execFileAsync('npm', ['run', 'build'], options);
+    await execFileAsync('npm', ['run', 'prod-build'], options);
     await assert.rejects(access(draft), { code: 'ENOENT' });
     await access(path.join(dir, 'public/index.html'));
   } finally {
