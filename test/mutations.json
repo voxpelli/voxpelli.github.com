@@ -1,0 +1,496 @@
+[
+  {
+    "id": "M01-feedDate",
+    "description": "feed dates lose the Jekyll string shape",
+    "file": "src/lib/render-rss-entry.js",
+    "from": "return date.toISOString().replace(/\\.\\d{3}Z$/, '+00:00');",
+    "to": "return date.toISOString();",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M02-uidBase-https",
+    "description": "feed entry ids switch to https",
+    "file": "src/global.vars.js",
+    "from": "feedUidBase: 'http://voxpelli.com',",
+    "to": "feedUidBase: 'https://voxpelli.com',",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M03-feedTitle",
+    "description": "feed title becomes VoxPelli",
+    "file": "src/global.vars.js",
+    "from": "feedTitle: 'Pelle Wessman',",
+    "to": "feedTitle: 'VoxPelli',",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M04-content-escape",
+    "description": "feed <content> is not XML-escaped",
+    "file": "src/lib/render-rss-entry.js",
+    "from": "<content type=\"html\">${escapeXml(content || '')}</content>",
+    "to": "<content type=\"html\">${content || ''}</content>",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M05-redirect-target",
+    "description": "a legacy redirect points at a missing page",
+    "file": "src/redirects.template.js",
+    "from": "{ from: '2008/12/ny blogg', to: '/2008/12/ny-blogg/' },",
+    "to": "{ from: '2008/12/ny blogg', to: '/2008/12/ny-blog/' },",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M06-drafts-in-build",
+    "description": "production build includes drafts",
+    "file": "package.json",
+    "from": "\"build\": \"domstack --copy images",
+    "to": "\"build\": \"domstack --drafts --copy images",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M07-storage-trycatch",
+    "description": "theme storage read is unguarded (blocked storage crashes the client)",
+    "file": "src/global.client.js",
+    "from": "  try {\n    return localStorage.getItem(STORAGE_KEY) || 'system';\n  } catch {\n    return 'system';\n  }",
+    "to": "  return localStorage.getItem(STORAGE_KEY) || 'system';",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/storage-blocked.test.js"
+    ]
+  },
+  {
+    "id": "M08-html-lang",
+    "description": "Swedish posts lose <html lang=\"sv\">",
+    "file": "src/root.layout.js",
+    "from": "vars.layout === 'article' ? postLang(vars) : vars.lang",
+    "to": "vars.layout === 'post' ? postLang(vars) : vars.lang",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M09-tag-nfc",
+    "description": "tag paths stop NFC-normalising",
+    "file": "src/lib/tag-path.js",
+    "from": "String(tag).normalize('NFC').toLowerCase()",
+    "to": "String(tag).toLowerCase()",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M10-excerpt-container",
+    "description": "excerpts cut inside containers again",
+    "file": "src/lib/excerpt.js",
+    "from": "const CONTAINER_OR_P = /<(\\/?)(p|blockquote|ul|ol|dl|div|figure|table|details|section|aside)(?=[\\s>])[^>]*>/gi;",
+    "to": "const CONTAINER_OR_P = /<(\\/?)(p)(?=[\\s>])[^>]*>/gi;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M11-pre-tabindex",
+    "description": "code blocks lose tabindex=\"0\"",
+    "file": "src/markdown-it.settings.js",
+    "from": "raw.replace(/^<pre(?=[\\s>])/, '<pre tabindex=\"0\"')",
+    "to": "raw.replace(/^<pre(?=[\\s>])/, '<pre')",
+    "suites": [
+      "node",
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/accessibility.test.js",
+      "e2e/prefers-contrast.test.js"
+    ]
+  },
+  {
+    "id": "M12-release-card",
+    "description": "release posts stop being recognised as releases",
+    "file": "src/lib/render-til.js",
+    "from": "const isRelease = rawPost.category === 'release';",
+    "to": "const isRelease = rawPost.category === 'releases';",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M13-sw-no-precache",
+    "description": "service worker skips its install precache",
+    "file": "sw.js",
+    "from": "updateStaticCache().then(() => self.skipWaiting())",
+    "to": "self.skipWaiting()",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/offline.test.js"
+    ]
+  },
+  {
+    "id": "M14-sw-unsubstituted",
+    "description": "service worker version is not substituted",
+    "file": "package.json",
+    "from": "sed \\\"s/__BUILD_VERSION__/$(git rev-parse --short HEAD)/\\\" sw.js > public/sw.js",
+    "to": "cp sw.js public/sw.js",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M15-forced-colors-glyph",
+    "description": "forced-colors webmention glyph loses LinkText",
+    "file": "src/global.css",
+    "from": "  .u-responses::before {\n    background-color: LinkText;\n    opacity: 1;\n  }",
+    "to": "  .u-responses::before {\n    opacity: 1;\n  }",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/forced-colors.test.js"
+    ]
+  },
+  {
+    "id": "M17-no-copy-legacy",
+    "description": "legacy copy root is not published",
+    "file": "package.json",
+    "from": "--copy media --copy legacy && sed",
+    "to": "--copy media && sed",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M18-mf-card-u-url",
+    "description": "post cards lose u-url",
+    "file": "src/lib/render-post.js",
+    "from": "<a lang=${lang} class=\"u-url u-uid\" href=${safePostUrl(postUrl)}>",
+    "to": "<a lang=${lang} class=\"u-uid\" href=${safePostUrl(postUrl)}>",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M19-mf-card-dt-published",
+    "description": "post cards lose dt-published",
+    "file": "src/lib/render-post.js",
+    "from": "<div class=\"post-meta\">\n            <relative-time><time class=\"dt-published\" datetime=${isoDate}>",
+    "to": "<div class=\"post-meta\">\n            <relative-time><time datetime=${isoDate}>",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M20-mf-hfeed-author",
+    "description": "homepage h-feed loses its p-author",
+    "file": "src/root.layout.js",
+    "from": "<a class=\"p-author h-card\" href=\"/\" hidden>",
+    "to": "<a class=\"h-card\" href=\"/\" hidden>",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M21-sitemap-404",
+    "description": "sitemap stops excluding the 404 page",
+    "file": "src/sitemap.xml.template.js",
+    "from": "return pagePath !== '404' && pagePath !== '404/';",
+    "to": "return true;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M24-reading-badge",
+    "description": "reading-time badge never renders",
+    "file": "src/lib/render-post.js",
+    "from": "${wordCount > 0 ? html`<span class=\"badge\">${readTime} MIN READ</span>` : ''}",
+    "to": "${wordCount < 0 ? html`<span class=\"badge\">${readTime} MIN READ</span>` : ''}",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M26-webmention-link",
+    "description": "rel=\"webmention\" is misspelt",
+    "file": "src/root.layout.js",
+    "from": "<link rel=\"webmention\" href=",
+    "to": "<link rel=\"webmentions\" href=",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M27-hub-link",
+    "description": "WebSub hub link has the wrong rel",
+    "file": "src/root.layout.js",
+    "from": "<link rel=\"hub\" href=${safePostUrl(pushHub)} />",
+    "to": "<link rel=\"pubsub\" href=${safePostUrl(pushHub)} />",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M29-post-nav",
+    "description": "prev/next point the wrong way",
+    "file": "src/article.layout.js",
+    "from": "const prevPost = currentIndex !== -1 ? postList[currentIndex + 1] : undefined;",
+    "to": "const prevPost = currentIndex !== -1 ? postList[currentIndex - 1] : undefined;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M30-theme-system-attr",
+    "description": "system theme writes data-theme",
+    "file": "src/global.client.js",
+    "from": "    delete document.documentElement.dataset.theme;",
+    "to": "    document.documentElement.dataset.theme = mode;",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/accessibility.test.js",
+      "e2e/prefers-contrast.test.js",
+      "e2e/theme-toggle.test.js"
+    ]
+  },
+  {
+    "id": "M31-drawer-escape",
+    "description": "Escape no longer closes the drawer",
+    "file": "src/global.client.js",
+    "from": "if (e.key === 'Escape' && hamburgerBtn",
+    "to": "if (e.key === 'Esc' && hamburgerBtn",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/drawer.test.js"
+    ]
+  },
+  {
+    "id": "M33-touch-target",
+    "description": "nav targets drop below 44px",
+    "file": "src/global.css",
+    "from": "    padding: 0.6875rem 1rem;",
+    "to": "    padding: 0.25rem 1rem;",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/touch-targets.test.js"
+    ]
+  },
+  {
+    "id": "M34-card-cover",
+    "description": "card cover link disappears",
+    "file": "src/global.css",
+    "from": ".post-title a::after {\n  content: '';",
+    "to": ".post-title a::after {\n  content: none;",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/card-links.test.js"
+    ]
+  },
+  {
+    "id": "M16b-safeHref-readmore",
+    "description": "excerpt read-more link uses the raw post URL",
+    "file": "src/lib/render-post.js",
+    "from": "`<a class=\"post-read-more\" href=\"${href}\">",
+    "to": "`<a class=\"post-read-more\" href=\"${postUrl}\">",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S01-card-title-url",
+    "description": "article card title link is not sanitised",
+    "file": "src/lib/render-post.js",
+    "from": "href=${safePostUrl(postUrl)}>${post.title",
+    "to": "href=${postUrl}>${post.title",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S02-footer-permalink",
+    "description": "article footer permalink is not sanitised",
+    "file": "src/lib/render-post-footer.js",
+    "from": "href=${safePostUrl(pageUrl)}>${longDate}</a>\n        </time></relative-time>${' '}by",
+    "to": "href=${pageUrl}>${longDate}</a>\n        </time></relative-time>${' '}by",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S03-bookmark-of",
+    "description": "bookmark card source link is not sanitised",
+    "file": "src/lib/render-post.js",
+    "from": "bookmarkUrl ? safePostUrl(bookmarkUrl) : ''",
+    "to": "bookmarkUrl || ''",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S04-bookmark-permalink",
+    "description": "bookmark card permalink is not sanitised",
+    "file": "src/lib/render-post.js",
+    "from": "const safeUrl = safePostUrl(postUrl);",
+    "to": "const safeUrl = postUrl;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S05-like-permalink",
+    "description": "compact like permalink is not sanitised",
+    "file": "src/lib/render-post-like.js",
+    "from": "href=${safePostUrl(pageUrl)}>${shortDate}",
+    "to": "href=${pageUrl}>${shortDate}",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S06-til-via",
+    "description": "TIL via link is not sanitised",
+    "file": "src/lib/render-til.js",
+    "from": "via ? safePostUrl(via) : ''",
+    "to": "via || ''",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S07-til-permalink",
+    "description": "TIL card permalink is not sanitised",
+    "file": "src/lib/render-til.js",
+    "from": "const safeUrl = safePostUrl(postUrl);",
+    "to": "const safeUrl = postUrl;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S08-root-lang",
+    "description": "page lang attribute is not escaped",
+    "file": "src/root.layout.js",
+    "from": "<html lang=\"${escapeXml(lang)}\"",
+    "to": "<html lang=\"${lang}\"",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "S09-tag-index-text",
+    "description": "tag index link text is not escaped",
+    "file": "src/tags.template.js",
+    "from": "${escapeXml(tag)} <span>",
+    "to": "${tag} <span>",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M25-webmention-form",
+    "description": "webmention form input is renamed",
+    "file": "src/article.layout.js",
+    "from": "<input id=\"webmention-source\" name=\"source\" type=\"url\"",
+    "to": "<input id=\"webmention-source\" name=\"url\" type=\"url\"",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M28-active-nav",
+    "description": "Home nav item is always marked active",
+    "file": "src/root.layout.js",
+    "from": "if (itemHref === '/') return currentPath === '/';",
+    "to": "if (itemHref === '/') return currentPath.startsWith('/');",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M32-breakpoint",
+    "description": "mobile drawer media query moves off the 767/768 boundary",
+    "file": "src/global.css",
+    "from": "/* === Mobile: compact sidebar + hamburger drawer === */\n@media (max-width: 767px) {",
+    "to": "/* === Mobile: compact sidebar + hamburger drawer === */\n@media (max-width: 599px) {",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/layout-breakpoint.test.js"
+    ]
+  },
+  {
+    "id": "M35-fowt-inline",
+    "description": "the inline head script stops applying the saved theme",
+    "file": "src/root.layout.js",
+    "from": "if(s!=='system')document.documentElement.dataset.theme=s",
+    "to": "void s",
+    "suites": [
+      "e2e"
+    ],
+    "e2e": [
+      "e2e/theme-toggle.test.js"
+    ]
+  },
+  {
+    "id": "M36-sw-hashed-asset",
+    "description": "the service worker stops recognising hashed bundles, so offline pages go unstyled",
+    "file": "sw.js",
+    "from": "return /-[A-Z0-9]{8}\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "to": "return false;",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M37-sw-caches-unhashed",
+    "description": "the service worker runtime-caches every asset, pinning dev's unhashed CSS",
+    "file": "sw.js",
+    "from": "return /-[A-Z0-9]{8}\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "to": "return /\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M38-sw-skips-fonts",
+    "description": "the service worker stops caching self-hosted fonts, so offline pages lose their typefaces",
+    "file": "sw.js",
+    "from": "return /-[A-Z0-9]{8}\\.(?:css|js|woff2)$/.test(url.pathname);",
+    "to": "return /-[A-Z0-9]{8}\\.(?:css|js)$/.test(url.pathname);",
+    "suites": [
+      "node"
+    ]
+  },
+  {
+    "id": "M39-post-tie-order",
+    "description": "posts with the same date fall back to page-read order instead of Jekyll's later-path-first",
+    "file": "src/lib/posts.js",
+    "from": "(a.pageInfo.path < b.pageInfo.path ? 1 : (a.pageInfo.path > b.pageInfo.path ? -1 : 0))",
+    "to": "0",
+    "suites": [
+      "node"
+    ]
+  }
+]

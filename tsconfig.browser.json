@@ -1,0 +1,12 @@
+{
+  "extends": "@voxpelli/tsconfig/browser.json",
+  "compilerOptions": {
+    // The preset targets ES2025; hold shipped client code to ES2022 APIs so it
+    // stays within the browsers the site supports without a polyfill.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noPropertyAccessFromIndexSignature": false
+  },
+  "include": [
+    "src/global.client.js"
+  ]
+}
