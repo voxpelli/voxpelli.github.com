@@ -35,7 +35,7 @@
     "@voxpelli/eslint-config": "^25.1.0",
     "@voxpelli/tsconfig": "^17.0.0",
     "axe-core": "^4.14.1",
-    "eslint": "^9",
+    "eslint": "^10.0.0",
     "husky": "^9",
     "knip": "^6.50.0",
     "markdown-it": "^15.0.3",
